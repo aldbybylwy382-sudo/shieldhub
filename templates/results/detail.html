@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ vuln.title|truncatechars:40 }}{% endblock %}
+{% block page_title %}{% trans "تفاصيل الثغرة الأمنية" %}{% endblock %}
+{% block nav_vulns %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="d-flex justify-between align-center mb-2" style="flex-wrap:wrap;gap:1rem;">
+    <div>
+      <span class="badge badge-{{ vuln.severity }} mb-1">{{ vuln.get_severity_display }}</span>
+      <span class="badge badge-info mb-1">{{ vuln.source|upper }}</span>
+      {% if vuln.cve_id %}<span class="badge badge-teal mb-1">{{ vuln.cve_id }}</span>{% endif %}
+      <h2>{% if LANGUAGE_CODE == 'en' %}{{ vuln.title }}{% else %}{{ vuln.title_ar|default:vuln.title }}{% endif %}</h2>
+      <p class="text-muted text-sm">
+        {% trans "الأصل:" %} <strong>{{ vuln.scan_job.asset.name }}</strong> (<code>{{ vuln.scan_job.asset.target }}</code>)
+        {% if vuln.affected_port %} · Port {{ vuln.affected_port }}/{{ vuln.affected_protocol }}{% endif %}
+        {% if vuln.affected_service %} · {{ vuln.affected_service }}{% endif %}
+      </p>
+    </div>
+
+    <form method="post" class="d-flex gap-1 align-center">
+      {% csrf_token %}
+      <select name="status" class="form-control" style="width:170px;">
+        {% for val, lbl in statuses %}
+        <option value="{{ val }}" {% if vuln.status == val %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">{% trans "تحديث الحالة" %}</button>
+    </form>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;">
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-file-text"></i> {% trans "الوصف وتفسير الخطورة" %}</span>
+      </div>
+      <p class="mb-2">
+        {% if LANGUAGE_CODE == 'en' %}{{ vuln.description }}{% else %}{{ vuln.description_ar|default:vuln.description }}{% endif %}
+      </p>
+      {% if vuln.ai_explanation or vuln.ai_explanation_ar %}
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        <span>{% if LANGUAGE_CODE == 'en' %}{{ vuln.ai_explanation|default:vuln.ai_explanation_ar }}{% else %}{{ vuln.ai_explanation_ar|default:vuln.ai_explanation }}{% endif %}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-lightbulb"></i> {% trans "التوصيات العلاجية" %}</span>
+        <span class="badge badge-teal">{{ vuln.ai_source|upper }} · {% trans "أولوية" %} #{{ vuln.ai_priority }}</span>
+      </div>
+      <div style="white-space:pre-line;line-height:1.9;">
+        {% if LANGUAGE_CODE == 'en' %}{{ vuln.ai_recommendation|default:vuln.ai_recommendation_ar }}
+        {% else %}{{ vuln.ai_recommendation_ar|default:vuln.ai_recommendation }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-shield-shaded"></i> {% trans "تأثير CIA والوزن" %}</span>
+    </div>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">{% trans "السرية (Confidentiality)" %}</td><td>{% if vuln.affects_confidentiality %}<span class="badge badge-danger">1.2×</span>{% else %}—{% endif %}</td></tr>
+        <tr><td class="text-muted">{% trans "النزاهة (Integrity)" %}</td><td>{% if vuln.affects_integrity %}<span class="badge badge-warning">1.1×</span>{% else %}—{% endif %}</td></tr>
+        <tr><td class="text-muted">{% trans "التوافر (Availability)" %}</td><td>{% if vuln.affects_availability %}<span class="badge badge-info">1.0×</span>{% else %}—{% endif %}</td></tr>
+        <tr><td class="text-muted">{% trans "الوزن (W)" %}</td><td><strong>{{ vuln.score_weight }}</strong></td></tr>
+        <tr><td class="text-muted">{% trans "أعلى معامل (M)" %}</td><td><strong>{{ vuln.cia_multiplier }}</strong></td></tr>
+        <tr><td class="text-muted">{% trans "الخصم من الدرجة" %}</td><td><strong class="text-critical">-{{ vuln.score_contribution }}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

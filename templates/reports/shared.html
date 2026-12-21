@@ -1,0 +1,67 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldHub — {% trans "تقرير مشارك" %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/shieldhub.css' %}">
+</head>
+<body style="padding:2rem;">
+<div style="max-width:960px;margin:0 auto;">
+  <div class="d-flex justify-between align-center mb-3">
+    <img src="{% static 'img/logo.svg' %}" alt="ShieldHub" style="height:40px;">
+    {% if not expired %}
+    <a href="?download=1" class="btn btn-primary">{% trans "تحميل التقرير" %} ({{ report.format|upper }})</a>
+    {% endif %}
+  </div>
+
+  {% if expired %}
+  <div class="card text-center" style="padding:3rem;">
+    <h2>{% trans "انتهت صلاحية رابط المشاركة أو تم إلغاؤه" %}</h2>
+    <p class="text-muted mt-1">{% trans "يرجى طلب رابط مشاركة جديد من مالك التقرير." %}</p>
+  </div>
+  {% else %}
+  <div class="card mb-3">
+    <h2>{{ report.organization.name }} — {{ report.scan_job.asset.name }}</h2>
+    <p class="text-muted text-sm"><code>{{ report.scan_job.asset.target }}</code> · {{ report.created_at|date:"Y/m/d H:i" }}</p>
+    {% if score_obj %}
+    <div class="mt-2">
+      <span class="badge badge-teal" style="font-size:1rem;">{% trans "درجة الأمان:" %} {{ score_obj.score|floatformat:1 }} / 100</span>
+    </div>
+    <p class="mt-2" style="line-height:1.8;">
+      {% if report.language == 'en' %}{{ score_obj.executive_summary_en }}{% else %}{{ score_obj.executive_summary_ar }}{% endif %}
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 class="mb-2">{% trans "الثغرات والتوصيات" %}</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "الثغرة" %}</th>
+            <th>{% trans "الخطورة" %}</th>
+            <th>{% trans "المصدر" %}</th>
+            <th>{% trans "التوصية" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vulnerabilities %}
+          <tr>
+            <td class="fw-bold">{% if report.language == 'en' %}{{ v.title }}{% else %}{{ v.title_ar|default:v.title }}{% endif %}</td>
+            <td><span class="badge badge-{{ v.severity }}">{{ v.get_severity_display }}</span></td>
+            <td>{{ v.source|upper }}</td>
+            <td class="text-sm">{% if report.language == 'en' %}{{ v.ai_recommendation }}{% else %}{{ v.ai_recommendation_ar|default:v.ai_recommendation }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

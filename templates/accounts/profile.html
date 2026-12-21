@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "حسابي" %}{% endblock %}
+{% block page_title %}{% trans "إعدادات الحساب الشخصي" %}{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-person-circle"></i> {% trans "البيانات الشخصية" %}</span>
+      <span class="badge badge-teal">
+        {% if user.is_platform_admin %}{% trans "مدير المنصة" %}
+        {% elif user.is_org_admin %}{% trans "مدير المنشأة" %}
+        {% else %}{% trans "عضو" %}{% endif %}
+      </span>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">{% trans "الاسم الأول" %}</label>
+          {{ form.first_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{% trans "اسم العائلة" %}</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "البريد الإلكتروني" %}</label>
+        <input type="text" class="form-control" value="{{ user.email }}" disabled>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">{% trans "رقم الجوال" %}</label>
+          {{ form.phone }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{% trans "اللغة المفضلة" %}</label>
+          {{ form.preferred_language }}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-lg"></i> {% trans "حفظ التغييرات" %}
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

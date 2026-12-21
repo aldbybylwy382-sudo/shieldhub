@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "الفحوصات الأمنية" %}{% endblock %}
+{% block page_title %}{% trans "تشغيل ومتابعة الفحوصات الأمنية" %}{% endblock %}
+{% block nav_scanner %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-radar"></i> {% trans "بدء فحص أمني جديد" %}</span>
+    {% if subscription %}
+    <span class="badge badge-teal">
+      {% trans "المتبقي:" %}
+      {% if subscription.plan.max_scans_monthly == -1 %}{% trans "غير محدود" %}
+      {% else %}{{ subscription.scans_used_this_month }} / {{ subscription.plan.max_scans_monthly }}{% endif %}
+    </span>
+    {% endif %}
+  </div>
+
+  {% if verified_assets %}
+  <form method="post">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+      <div class="form-group">
+        <label class="form-label">{% trans "اختر الأصل الموثق" %}</label>
+        <select name="asset" class="form-control" required>
+          {% for asset in verified_assets %}
+          <option value="{{ asset.pk }}" {% if selected_asset == asset.pk|stringformat:"s" %}selected{% endif %}>
+            {{ asset.name }} ({{ asset.target }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "مستوى الفحص" %}</label>
+        <select name="scan_type" id="scanTypeSelect" class="form-control" onchange="updateToolsFromProfile()">
+          <option value="quick">{% trans "فحص سريع (Quick Scan)" %}</option>
+          <option value="standard">{% trans "فحص قياسي (Standard Scan)" %}</option>
+          <option value="comprehensive">{% trans "فحص شامل (Comprehensive Scan)" %}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Scan Levels Overview -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.25rem;">
+      {% for key, prof in scan_profiles.items %}
+      <div style="background:var(--color-navy-800);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1rem;">
+        <div class="d-flex justify-between align-center mb-1">
+          <strong class="text-teal">{{ prof.name_ar }}</strong>
+          <span class="badge badge-info">{{ prof.tools|join:" + " }}</span>
+        </div>
+        <p class="text-xs text-muted">{{ prof.description_ar }}</p>
+        <div class="text-xs text-muted mt-1"><i class="bi bi-clock"></i> {{ prof.estimated_time_ar }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex align-center justify-between" style="flex-wrap:wrap;gap:1rem;">
+      <div class="d-flex gap-2">
+        <label class="d-flex align-center gap-1" style="cursor:pointer;">
+          <input type="checkbox" name="use_nmap" id="useNmap" checked>
+          <span><strong>Nmap</strong> <span class="text-xs text-muted">({% trans "المنافذ والخدمات" %})</span></span>
+        </label>
+        <label class="d-flex align-center gap-1" style="cursor:pointer;">
+          <input type="checkbox" name="use_nikto" id="useNikto">
+          <span><strong>Nikto</strong> <span class="text-xs text-muted">({% trans "خوادم الويب" %})</span></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">
+        <i class="bi bi-play-fill"></i> {% trans "بدء الفحص الآن" %}
+      </button>
+    </div>
+  </form>
+  {% else %}
+  <div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    <div>
+      {% trans "لا توجد أصول موثقة الملكية بعد. يجب إضافة أصل وإثبات ملكيته قبل تشغيل الفحص." %}
+      <a href="{% url 'assets:list' %}" class="text-teal fw-bold" style="margin-inline-start:0.5rem;">{% trans "إدارة الأصول" %} →</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Scan Jobs Table -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-list-check"></i> {% trans "سجل الفحوصات" %}</span>
+  </div>
+
+  {% if scans %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "رقم الفحص" %}</th>
+          <th>{% trans "الأصل" %}</th>
+          <th>{% trans "المستوى" %}</th>
+          <th>{% trans "الأدوات" %}</th>
+          <th>{% trans "الحالة" %}</th>
+          <th>{% trans "درجة الأمان" %}</th>
+          <th>{% trans "وقت البدء" %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td><code>#{{ scan.id|stringformat:"s"|slice:":8" }}</code></td>
+          <td>
+            <div class="fw-bold">{{ scan.asset.name }}</div>
+            <div class="text-xs text-muted">{{ scan.asset.target }}</div>
+          </td>
+          <td><span class="badge badge-teal">{{ scan.get_scan_type_display }}</span></td>
+          <td class="text-xs">
+            {% if scan.use_nmap %}<span class="badge badge-info">Nmap</span>{% endif %}
+            {% if scan.use_nikto %}<span class="badge badge-info">Nikto</span>{% endif %}
+          </td>
+          <td>
+            <div class="status-indicator status-{{ scan.status }}">
+              <div class="status-dot"></div>{{ scan.get_status_display }}
+            </div>
+          </td>
+          <td>
+            {% if scan.security_score %}
+            <strong class="text-teal">{{ scan.security_score.score|floatformat:1 }}</strong>
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-xs text-muted">{{ scan.created_at|date:"Y/m/d H:i" }}</td>
+          <td>
+            <a href="{% url 'scanner:job_detail' scan.pk %}" class="btn btn-secondary btn-sm">
+              <i class="bi bi-eye"></i> {% trans "التفاصيل" %}
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>{% trans "لا توجد عمليات فحص مسجلة." %}</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function updateToolsFromProfile() {
+  const val = document.getElementById('scanTypeSelect').value;
+  document.getElementById('useNmap').checked = true;
+  document.getElementById('useNikto').checked = (val === 'standard' || val === 'comprehensive');
+}
+</script>
+{% endblock %}

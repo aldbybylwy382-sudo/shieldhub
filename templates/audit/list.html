@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "سجل العمليات" %}{% endblock %}
+{% block page_title %}{% trans "سجل المراجعة والعمليات (Audit Log)" %}{% endblock %}
+{% block nav_audit %}active{% endblock %}
+{% block nav_org_audit %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <form method="get" class="d-flex gap-2 align-center">
+    <select name="action" class="form-control" style="max-width:220px;">
+      <option value="">{% trans "كل العمليات" %}</option>
+      {% for val, lbl in actions %}
+      <option value="{{ val }}" {% if action_filter == val %}selected{% endif %}>{{ lbl }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">{% trans "تصفية" %}</button>
+  </form>
+</div>
+
+<div class="card">
+  {% if logs %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "الوقت" %}</th>
+          <th>{% trans "المستخدم" %}</th>
+          <th>{% trans "العملية" %}</th>
+          <th>{% trans "الوصف" %}</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="text-xs text-muted">{{ log.timestamp|date:"Y/m/d H:i:s" }}</td>
+          <td>{{ log.user.email|default:"System" }}</td>
+          <td><span class="badge badge-info">{{ log.get_action_display }}</span></td>
+          <td class="text-sm">{{ log.description }}</td>
+          <td class="text-xs"><code>{{ log.ip_address|default:"—" }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><p>{% trans "لا توجد سجلات مطابقة." %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

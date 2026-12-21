@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "تفاصيل التقرير" %}{% endblock %}
+{% block page_title %}{% trans "تقرير التقييم الأمني" %}{% endblock %}
+{% block nav_reports %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="d-flex justify-between align-center" style="flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h2>{{ report.organization.name }} — {{ report.scan_job.asset.name }}</h2>
+      <p class="text-muted text-sm">
+        <code>{{ report.scan_job.asset.target }}</code> · {{ report.format|upper }} · {{ report.get_language_display }} · {{ report.created_at|date:"Y/m/d H:i" }}
+      </p>
+    </div>
+    <div class="d-flex gap-1">
+      <a href="{% url 'reports:download' report.pk %}" class="btn btn-primary">
+        <i class="bi bi-download"></i> {% trans "تحميل" %} {{ report.format|upper }}
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Secure Sharing Control -->
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-share"></i> {% trans "المشاركة الآمنة للتقرير" %}</span>
+    {% if report.is_share_valid %}
+    <span class="badge badge-success">{% trans "نشط حتى" %} {{ report.share_expires_at|date:"Y/m/d" }}</span>
+    {% else %}
+    <span class="badge badge-info">{% trans "غير مُشارك" %}</span>
+    {% endif %}
+  </div>
+
+  {% if report.is_share_valid %}
+  <div class="d-flex gap-2 align-center mb-2" style="flex-wrap:wrap;">
+    <input type="text" class="form-control" value="{{ share_absolute_url }}" readonly style="flex:1;min-width:260px;">
+    <a href="{{ report.share_url }}" target="_blank" class="btn btn-secondary">{% trans "فتح الرابط" %}</a>
+    <form method="post" action="{% url 'reports:share' report.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="revoke">
+      <button type="submit" class="btn btn-danger">{% trans "إيقاف المشاركة" %}</button>
+    </form>
+  </div>
+  {% else %}
+  <form method="post" action="{% url 'reports:share' report.pk %}" class="d-flex gap-2 align-center">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="enable">
+    <select name="expires_in_days" class="form-control" style="max-width:200px;">
+      <option value="1">{% trans "صالح ليوم واحد" %}</option>
+      <option value="7" selected>{% trans "صالح لمدة 7 أيام" %}</option>
+      <option value="30">{% trans "صالح لمدة 30 يوماً" %}</option>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-link-45deg"></i> {% trans "تفعيل رابط مشاركة آمن" %}</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if score_obj %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-shield-check"></i> {% trans "درجة الأمان والملخص التنفيذي" %}</span>
+    <span class="badge badge-teal">{{ score_obj.score|floatformat:1 }} / 100</span>
+  </div>
+  <p style="line-height:1.9;">
+    {% if report.language == 'en' %}{{ score_obj.executive_summary_en }}{% else %}{{ score_obj.executive_summary_ar }}{% endif %}
+  </p>
+  {% if score_obj.score_change is not None %}
+  <div class="alert alert-info mt-2">
+    <i class="bi bi-graph-up"></i>
+    <span>{% trans "المقارنة مع الفحص السابق:" %} {{ score_obj.previous_score|floatformat:1 }} ← {{ score_obj.score|floatformat:1 }} ({% if score_obj.score_change >= 0 %}+{% endif %}{{ score_obj.score_change|floatformat:1 }})</span>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-bug"></i> {% trans "الثغرات والتوصيات" %}</span>
+  </div>
+  {% if vulnerabilities %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "الثغرة" %}</th>
+          <th>{% trans "الخطورة" %}</th>
+          <th>{% trans "المصدر" %}</th>
+          <th>{% trans "التوصية العلاجية" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vulnerabilities %}
+        <tr>
+          <td class="fw-bold">{% if report.language == 'en' %}{{ v.title }}{% else %}{{ v.title_ar|default:v.title }}{% endif %}</td>
+          <td><span class="badge badge-{{ v.severity }}">{{ v.get_severity_display }}</span></td>
+          <td><span class="badge badge-info">{{ v.source|upper }}</span></td>
+          <td class="text-sm" style="white-space:pre-line;">{% if report.language == 'en' %}{{ v.ai_recommendation }}{% else %}{{ v.ai_recommendation_ar|default:v.ai_recommendation }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">{% trans "لا توجد ثغرات مكتشفة." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

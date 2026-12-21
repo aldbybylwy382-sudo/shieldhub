@@ -1,0 +1,13 @@
+{% load i18n %}
+{% extends "base.html" %}
+{% block title %}{% trans "قريباً" %}{% endblock %}
+{% block content %}
+<div class="empty-state" style="padding:5rem 2rem;">
+  <div class="empty-state-icon">🚧</div>
+  <div class="empty-state-title">{% trans "هذا القسم قيد التطوير" %}</div>
+  <p class="text-muted">{{ section }} — {% trans "سيكون متاحاً قريباً" %}</p>
+  <a href="{% url 'dashboard:index' %}" class="btn btn-primary" style="margin-top:1.5rem;">
+    <i class="bi bi-arrow-right"></i> {% trans "العودة للوحة التحكم" %}
+  </a>
+</div>
+{% endblock %}

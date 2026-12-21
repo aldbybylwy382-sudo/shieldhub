@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "إدارة الشركات" %}{% endblock %}
+{% block page_title %}{% trans "إدارة جميع الشركات والاشتراكات" %}{% endblock %}
+{% block nav_orgs %}active{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-buildings"></i> {% trans "الشركات المسجلة" %}</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "المنشأة" %}</th>
+          <th>{% trans "القطاع" %}</th>
+          <th>{% trans "الأصول" %}</th>
+          <th>{% trans "الباقة الحالية" %}</th>
+          <th>{% trans "الحالة" %}</th>
+          <th>{% trans "ترقية / تعيين باقة" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for org in orgs %}
+        <tr>
+          <td class="fw-bold">{{ org.name }}</td>
+          <td>{{ org.get_industry_display }}</td>
+          <td>{{ org.asset_count }}</td>
+          <td>
+            {% if org.active_subscription %}
+            <span class="badge badge-teal">{{ org.active_subscription.plan.name }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action_type" value="toggle_org">
+              <input type="hidden" name="org_id" value="{{ org.pk }}">
+              <button type="submit" class="btn btn-sm {% if org.is_active %}btn-secondary{% else %}btn-danger{% endif %}">
+                {% if org.is_active %}{% trans "نشطة" %}{% else %}{% trans "موقوفة" %}{% endif %}
+              </button>
+            </form>
+          </td>
+          <td>
+            <form method="post" class="d-flex gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="action_type" value="assign_plan">
+              <input type="hidden" name="org_id" value="{{ org.pk }}">
+              <select name="plan_id" class="form-control" style="max-width:150px;padding:0.3rem 0.5rem;">
+                {% for plan in plans %}
+                <option value="{{ plan.pk }}">{{ plan.name }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">{% trans "تعيين" %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

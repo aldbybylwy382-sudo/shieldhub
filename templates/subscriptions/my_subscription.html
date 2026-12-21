@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "الاشتراك والباقة" %}{% endblock %}
+{% block page_title %}{% trans "الاشتراك واستهلاك الباقة" %}{% endblock %}
+{% block nav_sub %}active{% endblock %}
+
+{% block content %}
+{% if subscription %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-credit-card"></i> {% trans "باقتك الحالية:" %} {{ subscription.plan.name }}</span>
+    <span class="badge badge-{% if subscription.is_expired %}danger{% else %}success{% endif %}">{{ subscription.get_status_display }}</span>
+  </div>
+  <div class="stats-grid" style="margin-bottom:0;">
+    <div class="stat-card">
+      <div>
+        <div class="stat-value">{{ asset_count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}</div>
+        <div class="stat-label">{% trans "الأصول المستخدمة" %}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-value">{{ subscription.scans_used_this_month }} / {% if subscription.plan.max_scans_monthly == -1 %}∞{% else %}{{ subscription.plan.max_scans_monthly }}{% endif %}</div>
+        <div class="stat-label">{% trans "الفحوصات الشهرية" %}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-value">{{ subscription.plan.get_scan_depth_allowed_display }}</div>
+        <div class="stat-label">{% trans "عمق الفحص المتاح" %}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-value">{{ subscription.days_remaining }}</div>
+        <div class="stat-label">{% trans "يوماً متبقياً" %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-box-seam"></i> {% trans "الباقات المتاحة" %}</span>
+    <span class="text-xs text-muted">{% trans "جاهز للربط مع بوابات الدفع مستقبلاً" %}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;">
+    {% for plan in plans %}
+    <div style="background:var(--color-navy-800);border:1px solid {% if subscription and subscription.plan_id == plan.id %}var(--color-teal){% else %}var(--color-border){% endif %};border-radius:var(--radius-lg);padding:1.5rem;">
+      <div class="d-flex justify-between align-center mb-1">
+        <h3>{{ plan.name }}</h3>
+        {% if subscription and subscription.plan_id == plan.id %}<span class="badge badge-teal">{% trans "الحالية" %}</span>{% endif %}
+      </div>
+      <div class="text-teal fw-bold mb-2" style="font-size:1.5rem;">
+        {% if plan.price_monthly == 0 %}{% trans "مجانية" %}{% else %}${{ plan.price_monthly }}<span class="text-xs text-muted">/mo</span>{% endif %}
+      </div>
+      <ul style="list-style:none;font-size:0.85rem;color:var(--color-text-muted);display:flex;flex-direction:column;gap:0.4rem;">
+        <li><i class="bi bi-check2 text-teal"></i> {% trans "الأصول:" %} {% if plan.max_assets == -1 %}{% trans "غير محدود" %}{% else %}{{ plan.max_assets }}{% endif %}</li>
+        <li><i class="bi bi-check2 text-teal"></i> {% trans "الفحوصات/شهر:" %} {% if plan.max_scans_monthly == -1 %}{% trans "غير محدود" %}{% else %}{{ plan.max_scans_monthly }}{% endif %}</li>
+        <li><i class="bi bi-check2 text-teal"></i> {% trans "المستخدمون:" %} {% if plan.max_users == -1 %}{% trans "غير محدود" %}{% else %}{{ plan.max_users }}{% endif %}</li>
+        <li><i class="bi bi-check2 text-teal"></i> {{ plan.get_scan_depth_allowed_display }}</li>
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "لوحة مدير المنصة" %}{% endblock %}
+{% block page_title %}{% trans "لوحة مدير منصة ShieldHub" %}{% endblock %}
+{% block nav_admin_dash %}active{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon"><i class="bi bi-buildings"></i></div><div><div class="stat-value">{{ total_orgs }}</div><div class="stat-label">{% trans "الشركات المسجلة" %}</div></div></div>
+  <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">{{ total_users }}</div><div class="stat-label">{% trans "المستخدمون" %}</div></div></div>
+  <div class="stat-card"><div class="stat-icon"><i class="bi bi-hdd-network"></i></div><div><div class="stat-value">{{ total_assets }}</div><div class="stat-label">{% trans "الأصول النشطة" %}</div></div></div>
+  <div class="stat-card"><div class="stat-icon"><i class="bi bi-radar"></i></div><div><div class="stat-value">{{ total_scans }}</div><div class="stat-label">{% trans "إجمالي الفحوصات" %}</div></div></div>
+</div>
+
+<!-- AI & System Health -->
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-cpu"></i> {% trans "حالة محرك الذكاء الاصطناعي والأنظمة" %}</span>
+  </div>
+  <div class="d-flex gap-2" style="flex-wrap:wrap;">
+    <span class="badge {% if ai_status.gemini_configured %}badge-success{% else %}badge-warning{% endif %}">
+      Gemini API: {% if ai_status.gemini_configured %}{% trans "مفعّل" %} ({{ ai_status.model }}){% else %}{% trans "غير مهيأ (Fallback نشط)" %}{% endif %}
+    </span>
+    <span class="badge badge-success">Offline Fallback Engine: {% trans "جاهز" %}</span>
+    <span class="badge badge-info">Timeout: {{ ai_status.timeout_seconds }}s</span>
+  </div>
+</div>
+
+<!-- Pending Manual Asset Approvals -->
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-patch-check"></i> {% trans "أصول بانتظار إثبات الملكية / الاعتماد اليدوي" %}</span>
+  </div>
+  {% if pending_assets %}
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>{% trans "المنشأة" %}</th><th>{% trans "الأصل" %}</th><th>{% trans "الهدف" %}</th><th>{% trans "إجراء" %}</th></tr></thead>
+      <tbody>
+        {% for a in pending_assets %}
+        <tr>
+          <td>{{ a.organization.name }}</td>
+          <td>{{ a.name }}</td>
+          <td><code>{{ a.target }}</code></td>
+          <td>
+            <form method="post" action="{% url 'admin_panel:orgs' %}">
+              {% csrf_token %}
+              <input type="hidden" name="action_type" value="approve_asset">
+              <input type="hidden" name="asset_id" value="{{ a.pk }}">
+              <button type="submit" class="btn btn-primary btn-sm">{% trans "اعتماد يدوي" %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted text-sm">{% trans "لا توجد طلبات معلقة." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

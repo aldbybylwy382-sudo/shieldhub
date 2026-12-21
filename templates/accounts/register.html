@@ -1,0 +1,71 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "إنشاء حساب جديد" %}{% endblock %}
+{% block auth_subtitle %}{% trans "ابدأ تقييم الأمن السيبراني لمنشأتك خلال دقائق" %}{% endblock %}
+
+{% block auth_content %}
+<h2 style="text-align:center;margin-bottom:1.5rem;">{% trans "تسجيل منشأة جديدة" %}</h2>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+    <div class="form-group">
+      <label class="form-label">{% trans "الاسم الأول" %}</label>
+      {{ form.first_name }}
+      {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+      <label class="form-label">{% trans "اسم العائلة" %}</label>
+      {{ form.last_name }}
+      {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label"><i class="bi bi-building"></i> {% trans "اسم المنشأة" %}</label>
+    {{ form.org_name }}
+    {% if form.org_name.errors %}<div class="form-error">{{ form.org_name.errors.0 }}</div>{% endif %}
+  </div>
+
+  <div class="form-group">
+    <label class="form-label"><i class="bi bi-briefcase"></i> {% trans "القطاع" %}</label>
+    {{ form.industry }}
+    {% if form.industry.errors %}<div class="form-error">{{ form.industry.errors.0 }}</div>{% endif %}
+  </div>
+
+  <div class="form-group">
+    <label class="form-label"><i class="bi bi-envelope"></i> {% trans "البريد الإلكتروني للعمل" %}</label>
+    {{ form.email }}
+    {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+  </div>
+
+  <div class="form-group">
+    <label class="form-label"><i class="bi bi-lock"></i> {% trans "كلمة المرور" %}</label>
+    {{ form.password1 }}
+    {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+  </div>
+
+  <div class="form-group">
+    <label class="form-label"><i class="bi bi-lock-fill"></i> {% trans "تأكيد كلمة المرور" %}</label>
+    {{ form.password2 }}
+    {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+  </div>
+
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-primary w-100 btn-lg">
+    <i class="bi bi-shield-plus"></i> {% trans "إنشاء الحساب والمنشأة" %}
+  </button>
+</form>
+
+<div class="divider">{% trans "أو" %}</div>
+
+<p style="text-align:center;font-size:0.875rem;color:var(--color-text-muted);">
+  {% trans "لديك حساب بالفعل؟" %}
+  <a href="{% url 'accounts:login' %}">{% trans "تسجيل الدخول" %}</a>
+</p>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "الأصول الرقمية" %}{% endblock %}
+{% block page_title %}{% trans "إدارة الأصول الرقمية" %}{% endblock %}
+{% block nav_assets %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex align-center justify-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+  <div>
+    <h2>{% trans "الأصول الرقمية" %}</h2>
+    <p class="text-muted text-sm">
+      {% trans "أضف النطاقات وعناوين IP المصرح بفحصها وأثبت ملكيتها قبل بدء الفحص" %}
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" data-modal="addAssetModal">
+    <i class="bi bi-plus-circle"></i> {% trans "إضافة أصل جديد" %}
+  </button>
+</div>
+
+{% if subscription %}
+<div class="card mb-3">
+  <div class="d-flex align-center justify-between mb-1">
+    <span class="text-sm fw-bold">{% trans "استهلاك الأصول في الباقة" %} ({{ subscription.plan.name }})</span>
+    <span class="text-sm text-teal">
+      {{ assets.count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}
+    </span>
+  </div>
+  {% if subscription.plan.max_assets > 0 %}
+  <div class="progress">
+    <div class="progress-bar" style="width:{% widthratio assets.count subscription.plan.max_assets 100 %}%;"></div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  {% if assets %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "اسم الأصل" %}</th>
+          <th>{% trans "الهدف" %}</th>
+          <th>{% trans "النوع" %}</th>
+          <th>{% trans "حالة الملكية" %}</th>
+          <th>{% trans "درجة الأمان" %}</th>
+          <th>{% trans "الإجراءات" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for asset in assets %}
+        <tr>
+          <td class="fw-bold">{{ asset.name }}</td>
+          <td><code>{{ asset.target }}</code></td>
+          <td><span class="badge badge-info">{{ asset.get_asset_type_display }}</span></td>
+          <td>
+            {% if asset.is_verified %}
+            <span class="badge badge-success"><i class="bi bi-patch-check-fill"></i> {% trans "موثق" %}</span>
+            {% else %}
+            <span class="badge badge-warning"><i class="bi bi-hourglass-split"></i> {% trans "بانتظار التحقق" %}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if asset.latest_score is not None %}
+            <span class="fw-bold {% if asset.latest_score >= 85 %}text-low{% elif asset.latest_score >= 70 %}text-teal{% elif asset.latest_score >= 50 %}text-high{% else %}text-critical{% endif %}">
+              {{ asset.latest_score|floatformat:1 }} / 100
+            </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-eye"></i> {% trans "التفاصيل" %}
+              </a>
+              {% if asset.is_verified %}
+              <a href="{% url 'scanner:job_list' %}?asset={{ asset.pk }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-radar"></i> {% trans "فحص" %}
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-hdd-network"></i></div>
+    <div class="empty-state-title">{% trans "لا توجد أصول مسجلة بعد" %}</div>
+    <p>{% trans "ابدأ بإضافة نطاق موقعك أو عنوان الخادم العام المملوك لمنشأتك." %}</p>
+    <button type="button" class="btn btn-primary mt-2" data-modal="addAssetModal">
+      <i class="bi bi-plus"></i> {% trans "إضافة أول أصل" %}
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Add Asset Modal -->
+<div id="addAssetModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="bi bi-hdd-network text-teal"></i> {% trans "إضافة أصل رقمي جديد" %}</span>
+      <button type="button" class="modal-close">×</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">{% trans "اسم الأصل" %}</label>
+        <input type="text" name="name" class="form-control" placeholder="{% trans 'مثال: الموقع الرئيسي للشركة' %}" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">{% trans "نوع الأصل" %}</label>
+          <select name="asset_type" class="form-control">
+            {% for val, lbl in asset_types %}
+            <option value="{{ val }}">{{ lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{% trans "طريقة إثبات الملكية" %}</label>
+          <select name="verification_method" class="form-control">
+            {% for val, lbl in verification_methods %}
+            <option value="{{ val }}">{{ lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{% trans "الهدف (النطاق / IP العام / URL)" %}</label>
+        <input type="text" name="target" class="form-control" placeholder="example.com" required>
+        <div class="form-hint">
+          {% trans "يُحظر إدخال العناوين الداخلية (192.168.x.x, 10.x.x.x, 127.0.0.1) أو عناوين السحابة المحمية." %}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{% trans "وصف (اختياري)" %}</label>
+        <textarea name="description" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="d-flex justify-between gap-1">
+        <button type="button" class="btn btn-secondary modal-close" style="width:auto;height:auto;border-radius:var(--radius-md);padding:0.55rem 1.25rem;">
+          {% trans "إلغاء" %}
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg"></i> {% trans "حفظ الأصل" %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

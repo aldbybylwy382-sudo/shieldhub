@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "لوحة التحكم" %}{% endblock %}
+{% block page_title %}{% trans "لوحة التحكم الأمنية" %}{% endblock %}
+{% block nav_dash %}active{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="card mb-3" style="background:linear-gradient(135deg,var(--color-navy-700),var(--color-navy-600));border-color:rgba(0,201,167,0.25);">
+  <div class="d-flex align-center justify-between" style="flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h2 style="margin-bottom:0.25rem;">{% trans "مرحباً" %}, {{ user.first_name }}</h2>
+      <p class="text-muted">
+        {% if org %}{{ org.name }}{% else %}{% trans "مدير منصة ShieldHub" %}{% endif %}
+        &nbsp;·&nbsp;
+        {% if user.is_platform_admin %}{% trans "مدير المنصة" %}
+        {% elif user.is_org_admin %}{% trans "مدير المنشأة" %}
+        {% else %}{% trans "عضو" %}{% endif %}
+        {% if subscription %}
+        &nbsp;·&nbsp; <span class="badge badge-teal">{{ subscription.plan.name }}</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-1">
+      <a href="{% url 'assets:list' %}" class="btn btn-secondary">
+        <i class="bi bi-plus-circle"></i> {% trans "إضافة أصل" %}
+      </a>
+      <a href="{% url 'scanner:job_list' %}" class="btn btn-primary">
+        <i class="bi bi-radar"></i> {% trans "تشغيل فحص" %}
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card" style="--accent-color:var(--color-teal);--accent-rgb:0,201,167;">
+    <div class="stat-icon"><i class="bi bi-hdd-network"></i></div>
+    <div>
+      <div class="stat-value">{{ asset_count }}</div>
+      <div class="stat-label">{% trans "الأصول الرقمية" %} ({{ verified_assets_count }} {% trans "موثق" %})</div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:#A78BFA;--accent-rgb:167,139,250;">
+    <div class="stat-icon" style="background:rgba(167,139,250,0.12);color:#A78BFA;"><i class="bi bi-radar"></i></div>
+    <div>
+      <div class="stat-value">{{ scan_count }}</div>
+      <div class="stat-label">{% trans "إجمالي الفحوصات" %}</div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--color-critical);--accent-rgb:255,71,87;">
+    <div class="stat-icon" style="background:rgba(255,71,87,0.12);color:var(--color-critical);"><i class="bi bi-shield-exclamation"></i></div>
+    <div>
+      <div class="stat-value">{{ vuln_count }}</div>
+      <div class="stat-label">{% trans "ثغرات مفتوحة" %} ({{ critical_count }} {% trans "حرجة" %})</div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--color-low);--accent-rgb:46,213,115;">
+    <div class="stat-icon" style="background:rgba(46,213,115,0.12);color:var(--color-low);"><i class="bi bi-shield-check"></i></div>
+    <div>
+      <div class="stat-value">
+        {% if latest_score %}{{ latest_score.score|floatformat:1 }}{% else %}—{% endif %}
+      </div>
+      <div class="stat-label">{% trans "أحدث درجة أمان" %}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:1.5rem;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-bar-chart-fill"></i> {% trans "توزيع الثغرات حسب الخطورة" %}</span>
+    </div>
+    <div style="height:220px;">
+      <canvas id="vulnSeverityChart" data-counts='{{ vuln_counts_json|safe }}'></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-graph-up"></i> {% trans "تطور درجة الأمان" %}</span>
+    </div>
+    <div style="height:220px;">
+      <canvas id="scoreTrendChart" data-labels='{{ trend_labels_json|safe }}' data-scores='{{ trend_scores_json|safe }}'></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Main Grid -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;">
+  <!-- Recent Scans -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-clock-history"></i> {% trans "آخر الفحوصات" %}</span>
+      <a href="{% url 'scanner:job_list' %}" class="btn btn-secondary btn-sm">{% trans "عرض الكل" %}</a>
+    </div>
+
+    {% if recent_scans %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "الأصل" %}</th>
+            <th>{% trans "المستوى" %}</th>
+            <th>{% trans "الحالة" %}</th>
+            <th>{% trans "التاريخ" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for scan in recent_scans %}
+          <tr>
+            <td>
+              <div class="fw-bold" style="font-size:0.875rem;">{{ scan.asset.name }}</div>
+              <div class="text-muted text-xs">{{ scan.asset.target }}</div>
+            </td>
+            <td><span class="badge badge-teal">{{ scan.get_scan_type_display }}</span></td>
+            <td>
+              <div class="status-indicator status-{{ scan.status }}">
+                <div class="status-dot"></div>
+                {{ scan.get_status_display }}
+              </div>
+            </td>
+            <td class="text-muted text-sm">{{ scan.created_at|date:"Y/m/d H:i" }}</td>
+            <td>
+              <a href="{% url 'scanner:job_detail' scan.pk %}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="bi bi-radar"></i></div>
+      <div class="empty-state-title">{% trans "لا توجد فحوصات بعد" %}</div>
+      <p>{% trans "أضف أصلاً رقمياً وتحقق من ملكيته لبدء أول فحص أمني" %}</p>
+      <a href="{% url 'assets:list' %}" class="btn btn-primary" style="margin-top:1rem;">
+        <i class="bi bi-plus"></i> {% trans "إضافة أصل" %}
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar: Score Gauge & Subscription -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;margin-bottom:1rem;">
+        <i class="bi bi-shield-half"></i> {% trans "درجة الأمان الحالية" %}
+      </div>
+      {% if latest_score %}
+      <div style="position:relative;width:160px;height:160px;margin:0 auto;">
+        <canvas id="scoreGaugeChart" width="160" height="160" data-score="{{ latest_score.score }}"></canvas>
+        <div class="score-value" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <strong>{{ latest_score.score|floatformat:1 }}</strong>
+          <span class="score-category">/ 100</span>
+        </div>
+      </div>
+      <span class="badge badge-{% if latest_score.category == 'excellent' %}success{% elif latest_score.category == 'good' %}teal{% elif latest_score.category == 'warning' %}warning{% else %}danger{% endif %}" style="margin-top:0.75rem;">
+        {% if latest_score.category == 'excellent' %}{% trans "ممتاز" %}
+        {% elif latest_score.category == 'good' %}{% trans "جيد" %}
+        {% elif latest_score.category == 'warning' %}{% trans "تحذير" %}
+        {% else %}{% trans "خطر حرج" %}{% endif %}
+      </span>
+      {% else %}
+      <div class="empty-state" style="padding:2rem 1rem;">
+        <p class="text-sm">{% trans "أجرِ فحصاً لرؤية درجة الأمان" %}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if subscription %}
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">
+        <i class="bi bi-box-seam"></i> {% trans "استهلاك الباقة" %} ({{ subscription.plan.name }})
+      </div>
+      <div class="mb-2">
+        <div class="d-flex justify-between text-xs text-muted mb-1">
+          <span>{% trans "الأصول" %}</span>
+          <span>{{ asset_count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}</span>
+        </div>
+        {% if subscription.plan.max_assets > 0 %}
+        <div class="progress">
+          <div class="progress-bar" style="width:{% widthratio asset_count subscription.plan.max_assets 100 %}%;"></div>
+        </div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="d-flex justify-between text-xs text-muted mb-1">
+          <span>{% trans "الفحوصات هذا الشهر" %}</span>
+          <span>{{ subscription.scans_used_this_month }} / {% if subscription.plan.max_scans_monthly == -1 %}∞{% else %}{{ subscription.plan.max_scans_monthly }}{% endif %}</span>
+        </div>
+        {% if subscription.plan.max_scans_monthly > 0 %}
+        <div class="progress">
+          <div class="progress-bar" style="width:{% widthratio subscription.scans_used_this_month subscription.plan.max_scans_monthly 100 %}%;"></div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

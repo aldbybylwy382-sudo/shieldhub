@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ asset.name }}{% endblock %}
+{% block page_title %}{% trans "تفاصيل الأصل:" %} {{ asset.name }}{% endblock %}
+{% block nav_assets %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex align-center justify-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+  <div>
+    <h2>{{ asset.name }}</h2>
+    <p class="text-muted"><code>{{ asset.target }}</code> · {{ asset.get_asset_type_display }}</p>
+  </div>
+  <div class="d-flex gap-1">
+    {% if asset.is_verified %}
+    <a href="{% url 'scanner:job_list' %}?asset={{ asset.pk }}" class="btn btn-primary">
+      <i class="bi bi-radar"></i> {% trans "تشغيل فحص الآن" %}
+    </a>
+    {% endif %}
+    {% if user.is_org_admin or user.is_platform_admin %}
+    <form method="post" action="{% url 'assets:delete' asset.pk %}" onsubmit="return confirm('{% trans "هل أنت متأكد من حذف هذا الأصل؟" %}');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> {% trans "حذف" %}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+  <!-- Ownership Verification Card -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-shield-check"></i> {% trans "التحقق من ملكية الأصل والتفويض" %}</span>
+      {% if asset.is_verified %}
+      <span class="badge badge-success">{% trans "موثق" %}</span>
+      {% else %}
+      <span class="badge badge-warning">{% trans "غير موثق" %}</span>
+      {% endif %}
+    </div>
+
+    {% if asset.is_verified %}
+    <div class="alert alert-success">
+      <i class="bi bi-patch-check-fill"></i>
+      <div>
+        <strong>{% trans "تم التحقق من الملكية" %}</strong><br>
+        <span class="text-sm">{% trans "الطريقة:" %} {{ asset.get_verification_method_display }} · {{ asset.verified_at|date:"Y/m/d H:i" }}</span>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>{% trans "لا يُسمح بتشغيل الفحوصات الأمنية إلا بعد إثبات ملكية الأصل أو التفويض الصريح." %}</span>
+    </div>
+
+    <div class="mb-2">
+      <div class="fw-bold text-sm mb-1">1) {% trans "سجل DNS TXT:" %}</div>
+      <div class="form-control" style="font-family:monospace;font-size:0.8rem;">{{ asset.dns_txt_instruction }}</div>
+    </div>
+
+    <div class="mb-2">
+      <div class="fw-bold text-sm mb-1">2) {% trans "أو ملف التحقق عبر HTTP/HTTPS:" %}</div>
+      <div class="form-control" style="font-family:monospace;font-size:0.8rem;">{{ asset.html_file_instruction }}</div>
+      <div class="form-hint">{% trans "المحتوى المطلوب داخل الملف:" %} <code>{{ asset.verification_token }}</code></div>
+    </div>
+
+    <form method="post" action="{% url 'assets:verify' asset.pk %}" class="mt-2">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">{% trans "اختر طريقة التحقق" %}</label>
+        <select name="verification_method" class="form-control">
+          <option value="dns_txt" {% if asset.verification_method == 'dns_txt' %}selected{% endif %}>DNS TXT Record</option>
+          <option value="html_file" {% if asset.verification_method == 'html_file' %}selected{% endif %}>HTML File Upload</option>
+          {% if user.is_platform_admin %}
+          <option value="manual">{% trans "موافقة يدوية من مدير المنصة" %}</option>
+          {% endif %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-check2-circle"></i> {% trans "التحقق الآن" %}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- Asset Summary Card -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-info-circle"></i> {% trans "معلومات الأصل" %}</span>
+    </div>
+    <table>
+      <tbody>
+        <tr><td class="text-muted">{% trans "النوع" %}</td><td>{{ asset.get_asset_type_display }}</td></tr>
+        <tr><td class="text-muted">{% trans "الهدف" %}</td><td><code>{{ asset.target }}</code></td></tr>
+        <tr><td class="text-muted">{% trans "أحدث درجة أمان" %}</td><td>{% if asset.latest_score is not None %}<strong>{{ asset.latest_score|floatformat:1 }} / 100</strong>{% else %}—{% endif %}</td></tr>
+        <tr><td class="text-muted">{% trans "آخر فحص" %}</td><td>{% if asset.latest_scan_at %}{{ asset.latest_scan_at|date:"Y/m/d H:i" }}{% else %}—{% endif %}</td></tr>
+        <tr><td class="text-muted">{% trans "تاريخ الإضافة" %}</td><td>{{ asset.created_at|date:"Y/m/d" }}</td></tr>
+      </tbody>
+    </table>
+    {% if asset.description %}
+    <p class="text-sm text-muted mt-2">{{ asset.description }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent Scans on Asset -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-radar"></i> {% trans "سجل الفحوصات لهذا الأصل" %}</span>
+  </div>
+  {% if scans %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "المعرف" %}</th>
+          <th>{% trans "المستوى" %}</th>
+          <th>{% trans "الحالة" %}</th>
+          <th>{% trans "التاريخ" %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td><code>#{{ scan.id|stringformat:"s"|slice:":8" }}</code></td>
+          <td><span class="badge badge-teal">{{ scan.get_scan_type_display }}</span></td>
+          <td>
+            <div class="status-indicator status-{{ scan.status }}">
+              <div class="status-dot"></div>{{ scan.get_status_display }}
+            </div>
+          </td>
+          <td class="text-muted text-sm">{{ scan.created_at|date:"Y/m/d H:i" }}</td>
+          <td><a href="{% url 'scanner:job_detail' scan.pk %}" class="btn btn-secondary btn-sm">{% trans "عرض" %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:2rem;">
+    <p class="text-muted">{% trans "لم يتم فحص هذا الأصل بعد." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

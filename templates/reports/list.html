@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "التقارير" %}{% endblock %}
+{% block page_title %}{% trans "تقارير التقييم الأمني" %}{% endblock %}
+{% block nav_reports %}active{% endblock %}
+
+{% block content %}
+{% if completed_scans %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-file-earmark-plus"></i> {% trans "إنشاء تقرير جديد من فحص مكتمل" %}</span>
+  </div>
+  <form method="post" id="generateReportForm" action="{% url 'reports:generate' completed_scans.0.pk %}" class="d-flex gap-2 align-center" style="flex-wrap:wrap;">
+    {% csrf_token %}
+    <select id="scanSelect" class="form-control" style="max-width:300px;" onchange="document.getElementById('generateReportForm').action='/reports/generate/' + this.value + '/';">
+      {% for s in completed_scans %}
+      <option value="{{ s.pk }}">{{ s.asset.name }} — {{ s.created_at|date:"Y/m/d H:i" }}</option>
+      {% endfor %}
+    </select>
+    <select name="format" class="form-control" style="max-width:140px;">
+      <option value="pdf">PDF</option>
+      <option value="json">JSON</option>
+    </select>
+    <select name="language" class="form-control" style="max-width:140px;">
+      <option value="ar">{% trans "العربية" %}</option>
+      <option value="en">English</option>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "توليد التقرير" %}</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-file-earmark-bar-graph"></i> {% trans "التقارير الصادرة" %}</span>
+  </div>
+  {% if reports %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "الأصل" %}</th>
+          <th>{% trans "الصيغة" %}</th>
+          <th>{% trans "اللغة" %}</th>
+          <th>{% trans "المشاركة" %}</th>
+          <th>{% trans "تاريخ الإصدار" %}</th>
+          <th>{% trans "الإجراءات" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rep in reports %}
+        <tr>
+          <td class="fw-bold">{{ rep.scan_job.asset.name }}</td>
+          <td><span class="badge badge-teal">{{ rep.format|upper }}</span></td>
+          <td>{{ rep.get_language_display }}</td>
+          <td>
+            {% if rep.is_share_valid %}
+            <span class="badge badge-success">{% trans "مُشارك" %}</span>
+            {% else %}
+            <span class="badge badge-info">{% trans "خاص" %}</span>
+            {% endif %}
+          </td>
+          <td class="text-xs text-muted">{{ rep.created_at|date:"Y/m/d H:i" }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'reports:detail' rep.pk %}" class="btn btn-secondary btn-sm"><i class="bi bi-eye"></i> {% trans "عرض" %}</a>
+              <a href="{% url 'reports:download' rep.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-download"></i> {% trans "تحميل" %}</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-file-earmark-text"></i></div>
+    <div class="empty-state-title">{% trans "لا توجد تقارير مصدرة بعد" %}</div>
+    <p>{% trans "أكمل فحصاً أمنياً ثم قم بتوليد تقرير PDF أو JSON." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

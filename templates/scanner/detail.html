@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "تفاصيل الفحص" %} #{{ job.id|stringformat:"s"|slice:":8" }}{% endblock %}
+{% block page_title %}{% trans "تفاصيل الفحص الأمني" %}{% endblock %}
+{% block nav_scanner %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-3" data-scan-job="{{ job.id }}" data-status="{{ job.status }}">
+  <div class="d-flex justify-between align-center mb-2" style="flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h2>{{ job.asset.name }} <code class="text-teal">{{ job.asset.target }}</code></h2>
+      <p class="text-muted text-sm">
+        {% trans "معرف الفحص:" %} <code>#{{ job.id|stringformat:"s"|slice:":8"|upper }}</code> ·
+        {{ job.get_scan_type_display }} ·
+        {% if job.use_nmap %}Nmap{% endif %}{% if job.use_nmap and job.use_nikto %} + {% endif %}{% if job.use_nikto %}Nikto{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-1 align-center">
+      <div class="status-indicator status-{{ job.status }}" style="font-size:0.95rem;">
+        <div class="status-dot"></div>
+        <span data-status-label>{{ job.get_status_display }}</span>
+      </div>
+      {% if job.status == 'pending' or job.status == 'running' %}
+      <form method="post" action="{% url 'scanner:job_cancel' job.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-stop-circle"></i> {% trans "إلغاء" %}</button>
+      </form>
+      {% endif %}
+      {% if job.status == 'completed' %}
+      <form method="post" action="{% url 'reports:generate' job.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="format" value="pdf">
+        <input type="hidden" name="language" value="{{ LANGUAGE_CODE }}">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-pdf"></i> {% trans "توليد تقرير PDF" %}</button>
+      </form>
+      <form method="post" action="{% url 'reports:generate' job.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="format" value="json">
+        <input type="hidden" name="language" value="{{ LANGUAGE_CODE }}">
+        <button type="submit" class="btn btn-secondary btn-sm"><i class="bi bi-filetype-json"></i> JSON</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="progress mb-1">
+    <div class="progress-bar" data-progress-bar style="width:{{ job.progress_percent }}%;"></div>
+  </div>
+  <div class="d-flex justify-between text-xs text-muted">
+    <span data-current-step>{{ job.current_step }}</span>
+    <span>{% if job.started_at %}{% trans "بدأ:" %} {{ job.started_at|date:"Y/m/d H:i:s" }}{% endif %}
+    {% if job.completed_at %} | {% trans "انتهى:" %} {{ job.completed_at|date:"Y/m/d H:i:s" }}{% endif %}</span>
+  </div>
+
+  {% if job.error_message %}
+  <div class="alert alert-danger mt-2">
+    <i class="bi bi-exclamation-octagon"></i>
+    <span>{{ job.error_message }}</span>
+  </div>
+  {% endif %}
+</div>
+
+{% if score_obj %}
+<!-- Score + Summary -->
+<div style="display:grid;grid-template-columns:280px 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+  <div class="card text-center">
+    <div class="card-title" style="justify-content:center;margin-bottom:1rem;">{% trans "درجة الأمان" %}</div>
+    <div style="position:relative;width:150px;height:150px;margin:0 auto;">
+      <canvas id="scoreGaugeChart" width="150" height="150" data-score="{{ score_obj.score }}"></canvas>
+      <div class="score-value" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <strong>{{ score_obj.score|floatformat:1 }}</strong>
+        <span class="score-category">/ 100</span>
+      </div>
+    </div>
+    <div class="mt-2">
+      <span class="badge badge-{% if score_obj.category == 'excellent' %}success{% elif score_obj.category == 'good' %}teal{% elif score_obj.category == 'warning' %}warning{% else %}danger{% endif %}">
+        {{ score_obj.get_category_display }}
+      </span>
+    </div>
+    {% if score_obj.score_change is not None %}
+    <div class="text-xs mt-1 {% if score_obj.score_change >= 0 %}text-low{% else %}text-critical{% endif %}">
+      {% if score_obj.score_change >= 0 %}+{% endif %}{{ score_obj.score_change|floatformat:1 }} {% trans "عن الفحص السابق" %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-robot"></i> {% trans "الملخص التنفيذي" %}</span>
+      <span class="badge badge-info">{{ score_obj.ai_engine_used|upper }}</span>
+    </div>
+    <p style="line-height:1.9;">
+      {% if LANGUAGE_CODE == 'en' %}{{ score_obj.executive_summary_en|default:score_obj.executive_summary_ar }}
+      {% else %}{{ score_obj.executive_summary_ar|default:score_obj.executive_summary_en }}{% endif %}
+    </p>
+    <div class="d-flex gap-2 mt-3" style="flex-wrap:wrap;">
+      <span class="badge badge-critical">{% trans "حرج:" %} {{ score_obj.critical_count }}</span>
+      <span class="badge badge-high">{% trans "عالٍ:" %} {{ score_obj.high_count }}</span>
+      <span class="badge badge-medium">{% trans "متوسط:" %} {{ score_obj.medium_count }}</span>
+      <span class="badge badge-low">{% trans "منخفض:" %} {{ score_obj.low_count }}</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if open_ports %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-hdd-rack"></i> {% trans "المنافذ والخدمات المكتشفة (Nmap)" %}</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "المنفذ" %}</th>
+          <th>{% trans "البروتوكول" %}</th>
+          <th>{% trans "الخدمة" %}</th>
+          <th>{% trans "المنتج والإصدار" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in open_ports %}
+        <tr>
+          <td><strong>{{ p.port }}</strong></td>
+          <td>{{ p.protocol|upper }}</td>
+          <td>{{ p.service.name|default:"—" }}</td>
+          <td>{{ p.service.product }} {{ p.service.version }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Discovered Vulnerabilities -->
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-shield-exclamation"></i> {% trans "الثغرات المكتشفة والتوصيات" %}</span>
+  </div>
+  {% if vulnerabilities %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "الأولوية" %}</th>
+          <th>{% trans "الثغرة" %}</th>
+          <th>{% trans "الخطورة" %}</th>
+          <th>{% trans "المصدر" %}</th>
+          <th>{% trans "المنفذ" %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vuln in vulnerabilities %}
+        <tr>
+          <td><span class="badge badge-info">#{{ vuln.ai_priority }}</span></td>
+          <td>
+            <div class="fw-bold">{% if LANGUAGE_CODE == 'en' %}{{ vuln.title }}{% else %}{{ vuln.title_ar|default:vuln.title }}{% endif %}</div>
+            {% if vuln.cve_id %}<span class="text-xs text-teal">{{ vuln.cve_id }}</span>{% endif %}
+          </td>
+          <td><span class="badge badge-{{ vuln.severity }}">{{ vuln.get_severity_display }}</span></td>
+          <td><span class="badge badge-info">{{ vuln.source|upper }}</span></td>
+          <td>{{ vuln.affected_port|default:"—" }}</td>
+          <td><a href="{% url 'results:vulnerability_detail' vuln.pk %}" class="btn btn-secondary btn-sm">{% trans "التفاصيل" %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:2rem;">
+    <p class="text-muted">{% trans "لم يتم رصد ثغرات في هذا الفحص." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
