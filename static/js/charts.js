@@ -128,7 +128,7 @@ const ShieldCharts = (() => {
               font: { size: 11, weight: '600' },
               generateLabels: (chart) => labels.map((l, i) => ({
                 text: `${l} · ${nf(vals[i])}`, fillStyle: cols[i], strokeStyle: cols[i],
-                hidden: false, index: i, pointStyle: 'circle' })) } },
+                fontColor: '#DCE6F0', hidden: false, index: i, pointStyle: 'circle' })) } },
           tooltip: tooltip({
             enabled: !!total,
             callbacks: { label: (c) => ` ${c.label}: ${nf(c.parsed)} (${nf(c.parsed / total * 100)}%)` },
@@ -159,7 +159,7 @@ const ShieldCharts = (() => {
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
         animation: { duration: 900, easing: 'easeOutCubic' },
-        layout: { padding: { inlineEnd: 28 } },
+        layout: { padding: isAr() ? { left: 28, right: 6 } : { right: 28, left: 6 } },
         plugins: {
           noData: { active: !total, text: T('لا توجد بيانات', 'No data') },
           legend: { display: false },
@@ -169,7 +169,7 @@ const ShieldCharts = (() => {
           }),
         },
         scales: {
-          x: { beginAtZero: true, ticks: { precision: 0, color: COLOR.text, font: { size: 10 } },
+          x: { beginAtZero: true, grace: '15%', ticks: { precision: 0, color: COLOR.text, font: { size: 10 } },
                grid: { color: COLOR.grid }, border: { display: false }, reverse: isAr() },
           y: { ticks: { color: '#DCE6F0', font: { size: 11, weight: '600' } }, grid: { display: false },
                border: { display: false }, position: isAr() ? 'right' : 'left' },
@@ -220,6 +220,7 @@ const ShieldCharts = (() => {
       }] },
       options: {
         responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        layout: { padding: { left: 16, right: 16, top: 8, bottom: 2 } },
         animation: { duration: 1000, easing: 'easeOutQuart' },
         plugins: {
           noData: { active: !scores.length, text: T('لا توجد فحوصات بعد', 'No scans yet') },

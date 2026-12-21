@@ -875,6 +875,13 @@ h3 { font-size: 1.15rem; }
 .sidebar { background: linear-gradient(180deg, #0F2033 0%, #0B1928 100%); box-shadow: 2px 0 24px rgba(0,0,0,.28); }
 [dir="rtl"] .sidebar { box-shadow: -2px 0 24px rgba(0,0,0,.28); }
 .sidebar-logo img { filter: drop-shadow(0 2px 10px rgba(0,201,167,.25)); }
+.sidebar.collapsed .sidebar-logo { justify-content: center; padding-inline: .5rem; }
+.sidebar.collapsed .sidebar-logo img { width: 36px; height: 36px; object-fit: cover; object-position: left center; }
+.sidebar.collapsed .nav-section-label,
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .sidebar-footer .d-flex > div:last-child { display: none; }
+.sidebar.collapsed .nav-item { justify-content: center; padding-inline: .5rem; }
+.sidebar.collapsed .sidebar-footer .d-flex { justify-content: center; }
 .nav-item { margin: 2px .6rem; border-radius: var(--r-md); border-inline-start: 0; padding: .62rem .9rem; }
 .nav-item:hover { background: rgba(0,201,167,.09); transform: translateX(0); }
 .nav-item.active {

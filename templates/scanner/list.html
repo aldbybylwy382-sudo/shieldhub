@@ -11,7 +11,7 @@
     <span class="card-title"><i class="bi bi-radar"></i> {% trans "بدء فحص أمني جديد" %}</span>
     {% if subscription %}
     <span class="badge badge-teal">
-      {% trans "المتبقي:" %}
+      {% trans "الفحوصات هذا الشهر:" %}
       {% if subscription.plan.max_scans_monthly == -1 %}{% trans "غير محدود" %}
       {% else %}{{ subscription.scans_used_this_month }} / {{ subscription.plan.max_scans_monthly }}{% endif %}
     </span>
