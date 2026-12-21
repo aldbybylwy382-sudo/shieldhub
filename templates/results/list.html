@@ -6,26 +6,48 @@
 {% block nav_vulns %}active{% endblock %}
 
 {% block content %}
+<!-- Severity Quick Filter Strip -->
+<div class="d-flex gap-2 mb-3" style="flex-wrap:wrap;">
+  <a href="?severity=critical" class="badge badge-critical" style="padding:0.45rem 0.9rem;font-size:0.8rem;">{% trans "حرج:" %} {{ sev_summary.critical }}</a>
+  <a href="?severity=high" class="badge badge-high" style="padding:0.45rem 0.9rem;font-size:0.8rem;">{% trans "عالٍ:" %} {{ sev_summary.high }}</a>
+  <a href="?severity=medium" class="badge badge-medium" style="padding:0.45rem 0.9rem;font-size:0.8rem;">{% trans "متوسط:" %} {{ sev_summary.medium }}</a>
+  <a href="?severity=low" class="badge badge-low" style="padding:0.45rem 0.9rem;font-size:0.8rem;">{% trans "منخفض:" %} {{ sev_summary.low }}</a>
+  <a href="{% url 'reports:list' %}" class="btn btn-secondary btn-sm" style="margin-inline-start:auto;"><i class="bi bi-file-earmark-pdf"></i> {% trans "تصدير التقارير" %}</a>
+</div>
+
 <div class="card mb-3">
-  <form method="get" class="d-flex gap-2 align-center" style="flex-wrap:wrap;">
-    <select name="severity" class="form-control" style="max-width:200px;">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="{% trans 'ابحث باسم الثغرة أو CVE...' %}" style="flex:1;min-width:190px;">
+    <select name="asset" class="form-control" style="max-width:190px;">
+      <option value="">{% trans "كل الأصول" %}</option>
+      {% for a in org_assets %}
+      <option value="{{ a.pk }}" {% if asset_filter == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="severity" class="form-control" style="max-width:165px;">
       <option value="">{% trans "كل مستويات الخطورة" %}</option>
       {% for val, lbl in severities %}
       <option value="{{ val }}" {% if severity_filter == val %}selected{% endif %}>{{ lbl }}</option>
       {% endfor %}
     </select>
 
-    <select name="source" class="form-control" style="max-width:180px;">
+    <select name="source" class="form-control" style="max-width:140px;">
       <option value="">{% trans "كل المصادر" %}</option>
       <option value="nmap" {% if source_filter == 'nmap' %}selected{% endif %}>Nmap</option>
       <option value="nikto" {% if source_filter == 'nikto' %}selected{% endif %}>Nikto</option>
     </select>
 
-    <select name="status" class="form-control" style="max-width:180px;">
+    <select name="status" class="form-control" style="max-width:150px;">
       <option value="">{% trans "كل الحالات" %}</option>
       {% for val, lbl in statuses %}
       <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ lbl }}</option>
       {% endfor %}
+    </select>
+
+    <select name="sort" class="form-control" style="max-width:155px;">
+      <option value="priority" {% if sort_by == 'priority' %}selected{% endif %}>{% trans "حسب الأولوية" %}</option>
+      <option value="score" {% if sort_by == 'score' %}selected{% endif %}>{% trans "الأعلى خصماً" %}</option>
+      <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>{% trans "الأحدث" %}</option>
     </select>
 
     <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> {% trans "تصفية" %}</button>

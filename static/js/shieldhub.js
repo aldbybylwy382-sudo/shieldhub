@@ -16,7 +16,129 @@ const ShieldHub = {
     this.initTooltips();
     this.initScanPolling();
     this.initCharts();
+    this.initNotifications();
+    this.initConfirmModals();
+    this.initDoubleSubmitGuard();
     this.applyRTL();
+  },
+
+  // ── Live In-App Notifications ─────────────────────────────
+  initNotifications() {
+    const toggle = document.getElementById('notifToggle');
+    const dd = document.getElementById('notifDropdown');
+    const badge = document.getElementById('notifBadge');
+    const list = document.getElementById('notifList');
+    const markAll = document.getElementById('notifMarkAll');
+    if (!toggle || !dd || !list) return;
+
+    let cachedItems = [];
+    const iconFor = (k) => k === 'critical' ? 'bi-shield-exclamation text-critical'
+      : k === 'scan_fail' ? 'bi-x-octagon text-critical'
+      : k === 'subscription' ? 'bi-credit-card text-high'
+      : 'bi-check-circle text-low';
+
+    const render = (data) => {
+      cachedItems = data.items || [];
+      const u = data.unread_count || 0;
+      if (badge) {
+        badge.textContent = u > 9 ? '9+' : String(u);
+        badge.style.display = u > 0 ? 'flex' : 'none';
+      }
+      if (!cachedItems.length) {
+        list.innerHTML = `<div class="text-xs text-muted text-center" style="padding:1.25rem;">${this.lang === 'ar' ? 'لا توجد إشعارات جديدة' : 'No new notifications'}</div>`;
+        return;
+      }
+      list.innerHTML = cachedItems.map(it => `
+        <a href="${it.url}" class="notif-item ${it.read ? '' : 'unread'}" data-nid="${it.id}">
+          <i class="bi ${iconFor(it.kind)}"></i>
+          <div style="flex:1;min-width:0;">
+            <div class="text-sm fw-bold">${it.title}</div>
+            <div class="text-xs text-muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.detail}</div>
+            <div class="text-xs text-muted num" style="opacity:.75;margin-top:2px;">${it.time}</div>
+          </div>
+        </a>
+      `).join('');
+      list.querySelectorAll('.notif-item').forEach(a => {
+        a.addEventListener('click', () => {
+          fetch('/audit/notifications/mark-read/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRF() },
+            body: JSON.stringify({ ids: [a.dataset.nid] }),
+          }).catch(() => {});
+        });
+      });
+    };
+
+    const load = () => fetch('/audit/notifications/', { headers: { Accept: 'application/json' } })
+      .then(r => r.ok ? r.json() : null).then(d => d && render(d)).catch(() => {});
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = dd.classList.toggle('open');
+      dd.setAttribute('aria-hidden', String(!open));
+      if (open) load();
+    });
+    document.addEventListener('click', (e) => {
+      if (!dd.contains(e.target) && e.target !== toggle) {
+        dd.classList.remove('open');
+        dd.setAttribute('aria-hidden', 'true');
+      }
+    });
+    markAll?.addEventListener('click', () => {
+      const ids = cachedItems.map(i => i.id);
+      if (!ids.length) return;
+      fetch('/audit/notifications/mark-read/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRF() },
+        body: JSON.stringify({ ids }),
+      }).then(() => load()).catch(() => {});
+    });
+
+    load();
+    setInterval(load, 30000);
+  },
+
+  // ── Styled Confirm Modal for Destructive Forms ────────────
+  initConfirmModals() {
+    const modal = document.getElementById('globalConfirmModal');
+    const txt = document.getElementById('globalConfirmText');
+    const okBtn = document.getElementById('globalConfirmOk');
+    if (!modal || !txt || !okBtn) return;
+    let pendingForm = null;
+
+    document.querySelectorAll('form[data-confirm]').forEach(form => {
+      form.addEventListener('submit', (e) => {
+        if (form.dataset.confirmed === '1') return;
+        e.preventDefault();
+        pendingForm = form;
+        txt.textContent = form.dataset.confirm;
+        modal.classList.add('open');
+      });
+    });
+
+    okBtn.addEventListener('click', () => {
+      if (!pendingForm) return;
+      pendingForm.dataset.confirmed = '1';
+      modal.classList.remove('open');
+      pendingForm.submit();
+      pendingForm = null;
+    });
+  },
+
+  // ── Prevent Accidental Duplicate Form Submissions ─────────
+  initDoubleSubmitGuard() {
+    document.querySelectorAll('form[method="post"], form[method="POST"]').forEach(form => {
+      form.addEventListener('submit', () => {
+        if (form.dataset.confirm && form.dataset.confirmed !== '1') return;
+        const btn = form.querySelector('button[type="submit"]');
+        if (!btn || btn.disabled) return;
+        btn.disabled = true;
+        if (btn.dataset.loadingText) {
+          btn.innerHTML = `<span class="spinner-inline"></span> ${btn.dataset.loadingText}`;
+        }
+        setTimeout(() => { btn.disabled = false; }, 12000);
+      });
+    });
   },
 
   applyRTL() {

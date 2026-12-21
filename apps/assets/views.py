@@ -77,11 +77,49 @@ def asset_list_view(request):
         messages.success(request, _('تمت إضافة الأصل بنجاح. يرجى إثبات الملكية قبل تشغيل الفحص.'))
         return redirect('assets:detail', pk=asset.pk)
 
+    from django.db.models import Count, Max, Q
+
+    total_assets_count = assets.count()
+    q = request.GET.get('q', '').strip()
+    type_filter = request.GET.get('type', '')
+    status_filter = request.GET.get('status', '')
+    sort_by = request.GET.get('sort', 'newest')
+
+    assets = assets.annotate(
+        open_vuln_count=Count(
+            'scan_jobs__vulnerabilities',
+            filter=Q(scan_jobs__vulnerabilities__status='open'),
+            distinct=True,
+        ),
+        last_scan_at=Max('scan_jobs__created_at'),
+    )
+
+    if q:
+        assets = assets.filter(Q(name__icontains=q) | Q(target__icontains=q))
+    if type_filter:
+        assets = assets.filter(asset_type=type_filter)
+    if status_filter == 'verified':
+        assets = assets.filter(verification_status__in=['verified', 'manual_approved'])
+    elif status_filter == 'pending':
+        assets = assets.exclude(verification_status__in=['verified', 'manual_approved'])
+
+    if sort_by == 'name':
+        assets = assets.order_by('name')
+    elif sort_by == 'vulns':
+        assets = assets.order_by('-open_vuln_count', '-created_at')
+    else:
+        assets = assets.order_by('-created_at')
+
     context = {
         'assets': assets,
+        'total_assets_count': total_assets_count,
         'subscription': subscription,
         'asset_types': Asset.AssetType.choices,
         'verification_methods': Asset.VerificationMethod.choices,
+        'q': q,
+        'type_filter': type_filter,
+        'status_filter': status_filter,
+        'sort_by': sort_by,
     }
     return render(request, 'assets/list.html', context)
 

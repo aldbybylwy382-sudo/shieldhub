@@ -72,9 +72,13 @@
         </label>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-lg">
+      <button type="submit" class="btn btn-primary btn-lg" data-loading-text="{% trans 'جاري تشغيل الفحص...' %}">
         <i class="bi bi-play-fill"></i> {% trans "بدء الفحص الآن" %}
       </button>
+    </div>
+    <div class="text-xs text-muted mt-2">
+      <i class="bi bi-shield-lock text-teal"></i>
+      {% trans "متطلبات الفحص: أصل موثق الملكية فقط · نطاق/IP عام مصرح بفحصه · ضمن حد الفحوصات الشهري لباقتك." %}
     </div>
   </form>
   {% else %}

@@ -1,0 +1,18 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
+
+{% block title %}404 — {% trans "الصفحة غير موجودة" %}{% endblock %}
+{% block auth_subtitle %}ShieldHub Cybersecurity Platform{% endblock %}
+
+{% block auth_content %}
+<div class="text-center" style="padding:1rem 0;">
+  <div style="font-size:3.5rem;font-weight:900;color:var(--color-teal);line-height:1;">404</div>
+  <h2 class="mt-2 mb-1">{% trans "الصفحة غير موجودة" %}</h2>
+  <p class="text-muted text-sm mb-3">
+    {% trans "عذراً، الرابط الذي تحاول الوصول إليه غير متاح أو تم نقله." %}
+  </p>
+  <a href="/dashboard/" class="btn btn-primary">
+    <i class="bi bi-house-door"></i> {% trans "العودة إلى لوحة التحكم" %}
+  </a>
+</div>
+{% endblock %}

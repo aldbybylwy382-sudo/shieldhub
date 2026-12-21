@@ -244,6 +244,84 @@ const ShieldCharts = (() => {
     });
   }
 
+  /* ---------- 5) Top vulnerable assets (horizontal gradient bars) ---------- */
+  function topAssets(canvas) {
+    const d = parse(canvas, 'data-assets', { labels: [], counts: [] });
+    const labels = d.labels || [];
+    const vals = d.counts || [];
+    make(canvas, {
+      type: 'bar',
+      data: { labels, datasets: [{
+        data: vals, borderRadius: 8, borderSkipped: false, barPercentage: .62,
+        backgroundColor: (c) => {
+          const a = c.chart.chartArea; if (!a) return COLOR.high;
+          const g = c.chart.ctx.createLinearGradient(a.left, 0, a.right, 0);
+          g.addColorStop(0, '#FF475755'); g.addColorStop(1, '#FF4757'); return g;
+        },
+      }] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        layout: { padding: isAr() ? { left: 26, right: 6 } : { right: 26, left: 6 } },
+        plugins: {
+          noData: { active: !vals.length, text: T('لا توجد أصول مصابة', 'No vulnerable assets') },
+          legend: { display: false },
+          tooltip: tooltip({ displayColors: false, callbacks: { label: (c) => ` ${nf(c.parsed.x)} ${T('ثغرة مفتوحة', 'open findings')}` } }),
+        },
+        scales: {
+          x: { beginAtZero: true, grace: '15%', ticks: { precision: 0, color: COLOR.text, font: { size: 10 } },
+               grid: { color: COLOR.grid }, border: { display: false }, reverse: isAr() },
+          y: { ticks: { color: '#DCE6F0', font: { size: 11, weight: '600' } }, grid: { display: false },
+               border: { display: false }, position: isAr() ? 'right' : 'left' },
+        },
+      },
+      plugins: [noData, {
+        id: 'assetBarVals',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart; ctx.save(); ctx.fillStyle = '#fff';
+          ctx.font = `700 11px ${Chart.defaults.font.family}`; ctx.textBaseline = 'middle';
+          chart.getDatasetMeta(0).data.forEach((bar, i) => {
+            if (!vals[i]) return;
+            ctx.textAlign = isAr() ? 'right' : 'left';
+            ctx.fillText(nf(vals[i]), bar.x + (isAr() ? -8 : 8), bar.y);
+          });
+          ctx.restore();
+        },
+      }],
+    });
+  }
+
+  /* ---------- 6) Scans activity over time (vertical gradient bars) ---------- */
+  function scansActivity(canvas) {
+    const d = parse(canvas, 'data-activity', { labels: [], counts: [] });
+    const labels = d.labels || [];
+    const vals = d.counts || [];
+    make(canvas, {
+      type: 'bar',
+      data: { labels, datasets: [{
+        data: vals, borderRadius: 8, borderSkipped: false, maxBarThickness: 36,
+        backgroundColor: (c) => {
+          const a = c.chart.chartArea; if (!a) return COLOR.teal;
+          return vGradient(c.chart.ctx, a, '#5CF0D3', 'rgba(0,201,167,0.22)');
+        },
+      }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { left: 10, right: 10, top: 8, bottom: 2 } },
+        plugins: {
+          noData: { active: !vals.length, text: T('لا توجد فحوصات بعد', 'No scans yet') },
+          legend: { display: false },
+          tooltip: tooltip({ displayColors: false, callbacks: { label: (c) => ` ${nf(c.parsed.y)} ${T('فحص', 'scans')}` } }),
+        },
+        scales: {
+          x: { grid: { display: false }, border: { display: false }, ticks: { color: COLOR.text, font: { size: 10 } }, reverse: isAr() },
+          y: { beginAtZero: true, grace: '15%', ticks: { precision: 0, color: COLOR.text, font: { size: 10 } },
+               grid: { color: COLOR.grid }, border: { display: false }, position: isAr() ? 'right' : 'left' },
+        },
+      },
+      plugins: [noData],
+    });
+  }
+
   function init() {
     if (!window.Chart) return;
     Chart.defaults.font.family = isAr() ? "'Cairo', sans-serif" : "'Inter', sans-serif";
@@ -253,6 +331,8 @@ const ShieldCharts = (() => {
     if (q('vulnSeverityChart')) severity(q('vulnSeverityChart'));
     if (q('ciaChart')) cia(q('ciaChart'));
     if (q('scoreTrendChart')) trend(q('scoreTrendChart'));
+    if (q('topAssetsChart')) topAssets(q('topAssetsChart'));
+    if (q('scansActivityChart')) scansActivity(q('scansActivityChart'));
   }
   return { init, categoryColor, categoryLabel };
 })();

@@ -982,3 +982,94 @@ tbody td { padding: .9rem 1rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ============================================================
+   ShieldHub UI/UX v3 — Glassmorphism, Responsive Grids,
+   Live Notifications, Scan 5-Stage Stepper, Activity Feed
+   ============================================================ */
+.glass-hero {
+  background: linear-gradient(135deg, rgba(22,42,68,.88), rgba(14,32,54,.82)) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(0,201,167,.28) !important;
+}
+.charts-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
+.charts-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+.split-grid-main { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+/* Activity Feed */
+.activity-feed { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .65rem; }
+.activity-item {
+  display: flex; align-items: flex-start; gap: .75rem;
+  padding: .65rem .85rem; border-radius: var(--r-md);
+  background: rgba(8,18,30,.42); border: var(--border-subtle);
+}
+.activity-dot {
+  width: 8px; height: 8px; border-radius: 50%; margin-top: .4rem; flex-shrink: 0;
+  background: var(--color-teal); box-shadow: 0 0 8px rgba(0,201,167,.65);
+}
+
+/* Live In-App Notifications */
+.notif-wrap { position: relative; }
+.notif-badge {
+  position: absolute; top: -4px; inset-inline-end: -4px;
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill);
+  background: var(--color-critical); color: #fff; font-size: .65rem; font-weight: 800;
+  align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(255,71,87,.55);
+}
+.notif-dropdown {
+  position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: 340px; max-width: 90vw;
+  background: rgba(13,27,42,.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(0,201,167,.28); border-radius: var(--r-lg); box-shadow: var(--shadow-lift);
+  display: none; z-index: 400; overflow: hidden;
+}
+.notif-dropdown.open { display: block; }
+.notif-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .85rem 1rem; border-bottom: var(--border-subtle);
+}
+.notif-list { max-height: 360px; overflow-y: auto; }
+.notif-item {
+  display: flex; align-items: flex-start; gap: .75rem; padding: .8rem 1rem;
+  border-bottom: var(--border-subtle); color: var(--color-text); transition: background .15s;
+}
+.notif-item:hover { background: rgba(0,201,167,.08); color: #fff; }
+.notif-item.unread { background: rgba(0,201,167,.05); border-inline-start: 3px solid var(--color-teal); }
+.notif-item i { font-size: 1.05rem; margin-top: 2px; flex-shrink: 0; }
+
+/* 5-Stage Scan Lifecycle Stepper */
+.scan-stepper {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem;
+  padding: .85rem; border-radius: var(--r-md); background: rgba(8,18,30,.45); border: var(--border-subtle);
+}
+.step-node {
+  display: flex; flex-direction: column; align-items: center; gap: .35rem;
+  font-size: .72rem; color: var(--color-text-muted); text-align: center;
+}
+.step-dot {
+  width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: .85rem;
+}
+.step-node.done { color: var(--color-low); }
+.step-node.done .step-dot { background: rgba(46,213,115,.16); border-color: var(--color-low); color: var(--color-low); }
+.step-node.current { color: #5CF0D3; font-weight: 700; }
+.step-node.current .step-dot { background: rgba(0,201,167,.2); border-color: var(--color-teal); color: #5CF0D3; box-shadow: 0 0 12px rgba(0,201,167,.45); }
+.step-node.failed { color: var(--color-critical); font-weight: 700; }
+.step-node.failed .step-dot { background: rgba(255,71,87,.16); border-color: var(--color-critical); color: var(--color-critical); }
+
+/* Inline loading spinner */
+.spinner-inline {
+  width: 14px; height: 14px; border-radius: 50%; display: inline-block;
+  border: 2px solid rgba(6,35,29,.25); border-top-color: currentColor;
+  animation: spin-inline .7s linear infinite;
+}
+@keyframes spin-inline { to { transform: rotate(360deg); } }
+
+@media (max-width: 992px) {
+  .split-grid-main { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .scan-stepper { grid-template-columns: repeat(2, 1fr); }
+  .page-content { padding: 1rem; }
+}

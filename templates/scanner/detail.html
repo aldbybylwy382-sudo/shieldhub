@@ -44,6 +44,33 @@
     </div>
   </div>
 
+  <!-- 5-Stage Scan Lifecycle Stepper -->
+  <div class="scan-stepper mb-2" data-scan-stepper>
+    <div class="step-node {% if job.status == 'pending' %}current{% elif job.status in 'running,completed,failed' %}done{% endif %}">
+      <span class="step-dot"><i class="bi bi-hourglass-split"></i></span>
+      <span>{% trans "قيد الانتظار" %}</span>
+    </div>
+    <div class="step-node {% if job.status == 'running' and job.progress_percent < 70 %}current{% elif job.status == 'completed' or job.progress_percent >= 70 %}done{% endif %}">
+      <span class="step-dot"><i class="bi bi-radar"></i></span>
+      <span>{% trans "جاري الفحص" %}</span>
+    </div>
+    <div class="step-node {% if job.status == 'running' and job.progress_percent >= 70 %}current{% elif job.status == 'completed' %}done{% endif %}">
+      <span class="step-dot"><i class="bi bi-cpu"></i></span>
+      <span>{% trans "تحليل النتائج" %}</span>
+    </div>
+    {% if job.status == 'failed' or job.status == 'cancelled' %}
+    <div class="step-node failed">
+      <span class="step-dot"><i class="bi bi-x-octagon"></i></span>
+      <span>{% if job.status == 'cancelled' %}{% trans "ملغي" %}{% else %}{% trans "فشل الفحص" %}{% endif %}</span>
+    </div>
+    {% else %}
+    <div class="step-node {% if job.status == 'completed' %}done{% endif %}">
+      <span class="step-dot"><i class="bi bi-check-lg"></i></span>
+      <span>{% trans "اكتمل الفحص" %}</span>
+    </div>
+    {% endif %}
+  </div>
+
   <div class="progress mb-1 {% if job.status == 'running' %}progress-live{% endif %}">
     <div class="progress-bar" data-progress-bar style="width:{{ job.progress_percent }}%;"></div>
   </div>

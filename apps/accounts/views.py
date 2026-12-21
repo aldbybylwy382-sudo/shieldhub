@@ -134,6 +134,8 @@ def profile_view(request):
 
 @login_required
 def dashboard_view(request):
+    from django.db.models import Avg, Count, Q
+    from django.db.models.functions import TruncDate
     from apps.scanner.models import ScanJob
     from apps.assets.models import Asset
     from apps.results.models import Vulnerability, SecurityScore
@@ -146,18 +148,21 @@ def dashboard_view(request):
         scans_qs = ScanJob.objects.filter(organization=org).select_related('asset')
         vulns_qs = Vulnerability.objects.filter(organization=org)
         scores_qs = SecurityScore.objects.filter(organization=org).order_by('-calculated_at')
+        activities_qs = AuditLog.objects.filter(organization=org).select_related('user')
         subscription = org.active_subscription
     elif user.is_platform_admin:
         assets_qs = Asset.objects.filter(is_active=True)
         scans_qs = ScanJob.objects.all().select_related('asset')
         vulns_qs = Vulnerability.objects.all()
         scores_qs = SecurityScore.objects.all().order_by('-calculated_at')
+        activities_qs = AuditLog.objects.all().select_related('user')
         subscription = None
     else:
         assets_qs = Asset.objects.none()
         scans_qs = ScanJob.objects.none()
         vulns_qs = Vulnerability.objects.none()
         scores_qs = SecurityScore.objects.none()
+        activities_qs = AuditLog.objects.none()
         subscription = None
 
     open_vulns = vulns_qs.filter(status='open')
@@ -179,19 +184,60 @@ def dashboard_view(request):
     trend_labels = [s.calculated_at.strftime('%m/%d') for s in recent_scores]
     trend_scores = [round(s.score, 1) for s in recent_scores]
 
+    avg_score_val = scores_qs.aggregate(avg=Avg('score'))['avg']
+
+    # Top vulnerable assets (real DB data)
+    top_assets_qs = (
+        assets_qs.annotate(
+            open_vuln_total=Count(
+                'scan_jobs__vulnerabilities',
+                filter=Q(scan_jobs__vulnerabilities__status='open'),
+                distinct=True,
+            )
+        )
+        .filter(open_vuln_total__gt=0)
+        .order_by('-open_vuln_total')[:5]
+    )
+    top_assets_data = {
+        'labels': [a.name[:24] for a in top_assets_qs],
+        'counts': [a.open_vuln_total for a in top_assets_qs],
+    }
+
+    # Scans executed over time (grouped by day, last 8 active days)
+    scans_by_day = list(
+        scans_qs.annotate(day=TruncDate('created_at'))
+        .values('day')
+        .annotate(total=Count('id'))
+        .order_by('-day')[:8]
+    )
+    scans_by_day.reverse()
+    scans_activity_data = {
+        'labels': [row['day'].strftime('%m/%d') for row in scans_by_day if row['day']],
+        'counts': [row['total'] for row in scans_by_day if row['day']],
+    }
+
     context = {
         'org': org,
         'subscription': subscription,
         'asset_count': assets_qs.count(),
         'verified_assets_count': assets_qs.filter(verification_status__in=['verified', 'manual_approved']).count(),
         'scan_count': scans_qs.count(),
+        'active_scans_count': scans_qs.filter(status__in=['pending', 'running']).count(),
+        'completed_scans_count': scans_qs.filter(status='completed').count(),
+        'failed_scans_count': scans_qs.filter(status='failed').count(),
         'vuln_count': open_vulns.count(),
         'critical_count': vuln_counts['critical'],
+        'high_count': vuln_counts['high'],
+        'medium_low_count': vuln_counts['medium'] + vuln_counts['low'],
+        'avg_score': round(avg_score_val, 1) if avg_score_val is not None else None,
         'recent_scans': scans_qs.order_by('-created_at')[:6],
+        'recent_activities': activities_qs.order_by('-timestamp')[:6],
         'latest_score': scores_qs.first(),
         'vuln_counts_json': json.dumps(vuln_counts),
         'cia_counts_json': json.dumps(cia_counts),
         'trend_labels_json': json.dumps(trend_labels),
         'trend_scores_json': json.dumps(trend_scores),
+        'top_assets_json': json.dumps(top_assets_data),
+        'scans_activity_json': json.dumps(scans_activity_data),
     }
     return render(request, 'dashboard/index.html', context)

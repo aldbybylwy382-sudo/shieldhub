@@ -133,6 +133,22 @@
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
         </form>
 
+        <div class="notif-wrap">
+          <button type="button" id="notifToggle" class="topbar-btn" aria-label="{% trans 'الإشعارات' %}" data-tooltip="{% trans 'الإشعارات' %}">
+            <i class="bi bi-bell"></i>
+            <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
+          </button>
+          <div id="notifDropdown" class="notif-dropdown" aria-hidden="true">
+            <div class="notif-head">
+              <strong><i class="bi bi-bell-fill text-teal"></i> {% trans "الإشعارات" %}</strong>
+              <button type="button" id="notifMarkAll" class="btn btn-secondary btn-sm">{% trans "تحديد الكل كمقروء" %}</button>
+            </div>
+            <div id="notifList" class="notif-list">
+              <div class="text-xs text-muted text-center" style="padding:1.25rem;">{% trans "جاري تحميل الإشعارات..." %}</div>
+            </div>
+          </div>
+        </div>
+
         <button type="button" class="topbar-btn" data-lang="{% if LANGUAGE_CODE == 'ar' %}en{% else %}ar{% endif %}"
                 data-tooltip="{% if LANGUAGE_CODE == 'ar' %}English{% else %}العربية{% endif %}">
           {% if LANGUAGE_CODE == 'ar' %}EN{% else %}ع{% endif %}
@@ -174,6 +190,21 @@
 {% endif %}
 
 <div id="notificationContainer" aria-live="polite"></div>
+
+<!-- Global Confirm Modal -->
+<div id="globalConfirmModal" class="modal-overlay">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <span class="modal-title"><i class="bi bi-exclamation-triangle text-high"></i> {% trans "تأكيد العملية" %}</span>
+      <button type="button" class="modal-close">×</button>
+    </div>
+    <p id="globalConfirmText" class="text-muted mb-3"></p>
+    <div class="d-flex justify-between gap-1">
+      <button type="button" class="btn btn-secondary modal-close">{% trans "إلغاء" %}</button>
+      <button type="button" id="globalConfirmOk" class="btn btn-danger"><i class="bi bi-check-lg"></i> {% trans "تأكيد" %}</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{% static 'js/charts.js' %}"></script>

@@ -6,8 +6,8 @@
 {% block nav_dash %}active{% endblock %}
 
 {% block content %}
-<!-- Welcome Banner -->
-<div class="card mb-3" style="background:linear-gradient(135deg,var(--color-navy-700),var(--color-navy-600));border-color:rgba(0,201,167,0.25);">
+<!-- Welcome & Security Posture Banner -->
+<div class="card mb-3 glass-hero">
   <div class="d-flex align-center justify-between" style="flex-wrap:wrap;gap:1rem;">
     <div>
       <h2 style="margin-bottom:0.25rem;">{% trans "مرحباً" %}, {{ user.first_name }}</h2>
@@ -21,6 +21,20 @@
         &nbsp;·&nbsp; <span class="badge badge-teal">{{ subscription.plan.name }}</span>
         {% endif %}
       </p>
+      <div class="d-flex gap-1 mt-2" style="flex-wrap:wrap;">
+        {% if active_scans_count > 0 %}
+        <span class="badge badge-teal"><i class="bi bi-activity"></i> {% trans "فحوصات نشطة الآن:" %} {{ active_scans_count }}</span>
+        {% else %}
+        <span class="badge badge-info"><i class="bi bi-check2-circle"></i> {% trans "لا توجد فحوصات قيد التنفيذ حالياً" %}</span>
+        {% endif %}
+        {% if critical_count > 0 %}
+        <span class="badge badge-critical">{% trans "يتطلب تدخلاً عاجلاً:" %} {{ critical_count }} {% trans "حرجة" %}</span>
+        {% elif high_count > 0 %}
+        <span class="badge badge-high">{% trans "ملاحظات عالية الخطورة:" %} {{ high_count }}</span>
+        {% else %}
+        <span class="badge badge-success"><i class="bi bi-shield-check"></i> {% trans "لا توجد ثغرات حرجة أو عالية مفتوحة" %}</span>
+        {% endif %}
+      </div>
     </div>
     <div class="d-flex gap-1">
       <a href="{% url 'assets:list' %}" class="btn btn-secondary">
@@ -33,7 +47,7 @@
   </div>
 </div>
 
-<!-- Stats Grid -->
+<!-- Primary KPI Grid (All Real DB Metrics) -->
 <div class="stats-grid">
   <div class="stat-card" style="--accent-color:var(--color-teal);--accent-rgb:0,201,167;">
     <div class="stat-icon"><i class="bi bi-hdd-network"></i></div>
@@ -47,7 +61,7 @@
     <div class="stat-icon" style="background:rgba(167,139,250,0.12);color:#A78BFA;"><i class="bi bi-radar"></i></div>
     <div>
       <div class="stat-value">{{ scan_count }}</div>
-      <div class="stat-label">{% trans "إجمالي الفحوصات" %}</div>
+      <div class="stat-label">{% trans "إجمالي الفحوصات" %} ({{ completed_scans_count }} {% trans "مكتمل" %})</div>
     </div>
   </div>
 
@@ -55,7 +69,12 @@
     <div class="stat-icon" style="background:rgba(255,71,87,0.12);color:var(--color-critical);"><i class="bi bi-shield-exclamation"></i></div>
     <div>
       <div class="stat-value">{{ vuln_count }}</div>
-      <div class="stat-label">{% trans "ثغرات مفتوحة" %} ({{ critical_count }} {% trans "حرجة" %})</div>
+      <div class="stat-label">{% trans "ثغرات مفتوحة" %}</div>
+      <div class="d-flex gap-1 mt-1" style="flex-wrap:wrap;">
+        <span class="badge badge-critical">{% trans "حرج:" %} {{ critical_count }}</span>
+        <span class="badge badge-high">{% trans "عالٍ:" %} {{ high_count }}</span>
+        <span class="badge badge-low">{% trans "متوسط/منخفض:" %} {{ medium_low_count }}</span>
+      </div>
     </div>
   </div>
 
@@ -63,15 +82,18 @@
     <div class="stat-icon" style="background:rgba(46,213,115,0.12);color:var(--color-low);"><i class="bi bi-shield-check"></i></div>
     <div>
       <div class="stat-value">
-        {% if latest_score %}{{ latest_score.score|floatformat:1 }}{% else %}—{% endif %}
+        {% if avg_score is not None %}{{ avg_score|floatformat:1 }}{% else %}—{% endif %}
       </div>
-      <div class="stat-label">{% trans "أحدث درجة أمان" %}</div>
+      <div class="stat-label">
+        {% trans "متوسط درجة الأمان" %}
+        {% if latest_score %}· {% trans "الأحدث:" %} {{ latest_score.score|floatformat:1 }}{% endif %}
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Charts Row -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.5rem;margin-bottom:1.5rem;">
+<!-- Charts Row 1: Severity + CIA + Score Trend -->
+<div class="charts-grid-3 mb-3">
   <div class="card">
     <div class="card-header">
       <span class="card-title"><i class="bi bi-pie-chart-fill"></i> {% trans "توزيع الثغرات حسب الخطورة" %}</span>
@@ -101,65 +123,118 @@
   </div>
 </div>
 
-<!-- Main Grid -->
-<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;">
-  <!-- Recent Scans -->
+<!-- Charts Row 2: Top Vulnerable Assets + Scans Over Time -->
+<div class="charts-grid-2 mb-3">
   <div class="card">
     <div class="card-header">
-      <span class="card-title"><i class="bi bi-clock-history"></i> {% trans "آخر الفحوصات" %}</span>
-      <a href="{% url 'scanner:job_list' %}" class="btn btn-secondary btn-sm">{% trans "عرض الكل" %}</a>
+      <span class="card-title"><i class="bi bi-bullseye"></i> {% trans "أكثر الأصول احتواءً على الثغرات" %}</span>
+      <a href="{% url 'assets:list' %}" class="btn btn-secondary btn-sm">{% trans "الأصول" %}</a>
     </div>
-
-    {% if recent_scans %}
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>{% trans "الأصل" %}</th>
-            <th>{% trans "المستوى" %}</th>
-            <th>{% trans "الحالة" %}</th>
-            <th>{% trans "التاريخ" %}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for scan in recent_scans %}
-          <tr>
-            <td>
-              <div class="fw-bold" style="font-size:0.875rem;">{{ scan.asset.name }}</div>
-              <div class="text-muted text-xs">{{ scan.asset.target }}</div>
-            </td>
-            <td><span class="badge badge-teal">{{ scan.get_scan_type_display }}</span></td>
-            <td>
-              <div class="status-indicator status-{{ scan.status }}">
-                <div class="status-dot"></div>
-                {{ scan.get_status_display }}
-              </div>
-            </td>
-            <td class="text-muted text-sm">{{ scan.created_at|date:"Y/m/d H:i" }}</td>
-            <td>
-              <a href="{% url 'scanner:job_detail' scan.pk %}" class="btn btn-secondary btn-sm">
-                <i class="bi bi-eye"></i>
-              </a>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="chart-box">
+      <canvas id="topAssetsChart" data-assets='{{ top_assets_json|safe }}'></canvas>
     </div>
-    {% else %}
-    <div class="empty-state">
-      <div class="empty-state-icon"><i class="bi bi-radar"></i></div>
-      <div class="empty-state-title">{% trans "لا توجد فحوصات بعد" %}</div>
-      <p>{% trans "أضف أصلاً رقمياً وتحقق من ملكيته لبدء أول فحص أمني" %}</p>
-      <a href="{% url 'assets:list' %}" class="btn btn-primary" style="margin-top:1rem;">
-        <i class="bi bi-plus"></i> {% trans "إضافة أصل" %}
-      </a>
-    </div>
-    {% endif %}
   </div>
 
-  <!-- Sidebar: Score Gauge & Subscription -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-bar-chart-fill"></i> {% trans "نشاط الفحوصات خلال الفترة الأخيرة" %}</span>
+      <a href="{% url 'scanner:job_list' %}" class="btn btn-secondary btn-sm">{% trans "الفحوصات" %}</a>
+    </div>
+    <div class="chart-box">
+      <canvas id="scansActivityChart" data-activity='{{ scans_activity_json|safe }}'></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Main Grid: Recent Scans & Activities + Gauge & Plan -->
+<div class="split-grid-main">
+  <div style="display:flex;flex-direction:column;gap:1.5rem;">
+    <!-- Recent Scans -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-clock-history"></i> {% trans "آخر الفحوصات" %}</span>
+        <a href="{% url 'scanner:job_list' %}" class="btn btn-secondary btn-sm">{% trans "عرض الكل" %}</a>
+      </div>
+
+      {% if recent_scans %}
+      <div class="table-wrapper">
+        <table class="table-responsive-cards">
+          <thead>
+            <tr>
+              <th>{% trans "الأصل" %}</th>
+              <th>{% trans "المستوى" %}</th>
+              <th>{% trans "الحالة" %}</th>
+              <th>{% trans "التاريخ" %}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in recent_scans %}
+            <tr>
+              <td data-label="{% trans 'الأصل' %}">
+                <div class="fw-bold" style="font-size:0.875rem;">{{ scan.asset.name }}</div>
+                <div class="text-muted text-xs">{{ scan.asset.target }}</div>
+              </td>
+              <td data-label="{% trans 'المستوى' %}"><span class="badge badge-teal">{{ scan.get_scan_type_display }}</span></td>
+              <td data-label="{% trans 'الحالة' %}">
+                <div class="status-indicator status-{{ scan.status }}">
+                  <div class="status-dot"></div>
+                  {{ scan.get_status_display }}
+                </div>
+              </td>
+              <td data-label="{% trans 'التاريخ' %}" class="text-muted text-sm num">{{ scan.created_at|date:"Y/m/d H:i" }}</td>
+              <td data-label="">
+                <a href="{% url 'scanner:job_detail' scan.pk %}" class="btn btn-secondary btn-sm" title="{% trans 'عرض التفاصيل' %}">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-radar"></i></div>
+        <div class="empty-state-title">{% trans "لا توجد فحوصات بعد" %}</div>
+        <p>{% trans "أضف أصلاً رقمياً وتحقق من ملكيته لبدء أول فحص أمني" %}</p>
+        <a href="{% url 'assets:list' %}" class="btn btn-primary" style="margin-top:1rem;">
+          <i class="bi bi-plus"></i> {% trans "إضافة أصل" %}
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Recent Activities Feed -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-activity"></i> {% trans "آخر الأنشطة والعمليات" %}</span>
+        {% if user.is_org_admin or user.is_platform_admin %}
+        <a href="{% url 'audit:log_list' %}" class="btn btn-secondary btn-sm">{% trans "سجل التدقيق" %}</a>
+        {% endif %}
+      </div>
+      {% if recent_activities %}
+      <ul class="activity-feed">
+        {% for act in recent_activities %}
+        <li class="activity-item">
+          <div class="activity-dot"></div>
+          <div style="flex:1;min-width:0;">
+            <div class="text-sm fw-bold">{{ act.get_action_display }}</div>
+            <div class="text-xs text-muted">{{ act.description|truncatechars:100 }}</div>
+          </div>
+          <span class="text-xs text-muted num">{{ act.timestamp|date:"m/d H:i" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state" style="padding:1.5rem;">
+        <p class="text-sm text-muted">{% trans "لا توجد أنشطة مسجلة بعد" %}</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Sidebar Column: Score Gauge & Subscription -->
   <div style="display:flex;flex-direction:column;gap:1.25rem;">
     <div class="card" style="text-align:center;">
       <div class="card-title" style="justify-content:center;margin-bottom:1rem;">
@@ -200,7 +275,7 @@
       <div class="mb-2">
         <div class="d-flex justify-between text-xs text-muted mb-1">
           <span>{% trans "الأصول" %}</span>
-          <span>{{ asset_count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}</span>
+          <span class="num">{{ asset_count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}</span>
         </div>
         {% if subscription.plan.max_assets > 0 %}
         <div class="progress">
@@ -211,7 +286,7 @@
       <div>
         <div class="d-flex justify-between text-xs text-muted mb-1">
           <span>{% trans "الفحوصات هذا الشهر" %}</span>
-          <span>{{ subscription.scans_used_this_month }} / {% if subscription.plan.max_scans_monthly == -1 %}∞{% else %}{{ subscription.plan.max_scans_monthly }}{% endif %}</span>
+          <span class="num">{{ subscription.scans_used_this_month }} / {% if subscription.plan.max_scans_monthly == -1 %}∞{% else %}{{ subscription.plan.max_scans_monthly }}{% endif %}</span>
         </div>
         {% if subscription.plan.max_scans_monthly > 0 %}
         <div class="progress">

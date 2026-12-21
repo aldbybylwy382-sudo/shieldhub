@@ -22,28 +22,57 @@
 <div class="card mb-3">
   <div class="d-flex align-center justify-between mb-1">
     <span class="text-sm fw-bold">{% trans "استهلاك الأصول في الباقة" %} ({{ subscription.plan.name }})</span>
-    <span class="text-sm text-teal">
-      {{ assets.count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}
+    <span class="text-sm text-teal num">
+      {{ total_assets_count }} / {% if subscription.plan.max_assets == -1 %}∞{% else %}{{ subscription.plan.max_assets }}{% endif %}
     </span>
   </div>
   {% if subscription.plan.max_assets > 0 %}
   <div class="progress">
-    <div class="progress-bar" style="width:{% widthratio assets.count subscription.plan.max_assets 100 %}%;"></div>
+    <div class="progress-bar" style="width:{% widthratio total_assets_count subscription.plan.max_assets 100 %}%;"></div>
   </div>
   {% endif %}
 </div>
 {% endif %}
 
+<!-- Search, Filter & Sort Toolbar -->
+<div class="card mb-3">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="{% trans 'ابحث باسم الأصل أو النطاق أو IP...' %}" style="flex:1;min-width:200px;">
+    <select name="type" class="form-control" style="max-width:170px;">
+      <option value="">{% trans "كل الأنواع" %}</option>
+      {% for val, lbl in asset_types %}
+      <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ lbl }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-control" style="max-width:170px;">
+      <option value="">{% trans "كل الحالات" %}</option>
+      <option value="verified" {% if status_filter == 'verified' %}selected{% endif %}>{% trans "موثق" %}</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>{% trans "بانتظار التحقق" %}</option>
+    </select>
+    <select name="sort" class="form-control" style="max-width:170px;">
+      <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>{% trans "الأحدث إضافة" %}</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>{% trans "الاسم (أ-ي)" %}</option>
+      <option value="vulns" {% if sort_by == 'vulns' %}selected{% endif %}>{% trans "الأكثر ثغرات" %}</option>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> {% trans "تصفية" %}</button>
+    {% if q or type_filter or status_filter %}
+    <a href="{% url 'assets:list' %}" class="btn btn-secondary">{% trans "إعادة تعيين" %}</a>
+    {% endif %}
+  </form>
+</div>
+
 <div class="card">
   {% if assets %}
   <div class="table-wrapper">
-    <table>
+    <table class="table-responsive-cards">
       <thead>
         <tr>
           <th>{% trans "اسم الأصل" %}</th>
           <th>{% trans "الهدف" %}</th>
           <th>{% trans "النوع" %}</th>
           <th>{% trans "حالة الملكية" %}</th>
+          <th>{% trans "آخر فحص" %}</th>
+          <th>{% trans "الثغرات" %}</th>
           <th>{% trans "درجة الأمان" %}</th>
           <th>{% trans "الإجراءات" %}</th>
         </tr>
@@ -51,32 +80,49 @@
       <tbody>
         {% for asset in assets %}
         <tr>
-          <td class="fw-bold">{{ asset.name }}</td>
-          <td><code>{{ asset.target }}</code></td>
-          <td><span class="badge badge-info">{{ asset.get_asset_type_display }}</span></td>
-          <td>
+          <td data-label="{% trans 'اسم الأصل' %}">
+            <div class="fw-bold">{{ asset.name }}</div>
+            <div class="text-xs text-muted num">{{ asset.created_at|date:"Y/m/d" }}</div>
+          </td>
+          <td data-label="{% trans 'الهدف' %}"><code>{{ asset.target }}</code></td>
+          <td data-label="{% trans 'النوع' %}"><span class="badge badge-info">{{ asset.get_asset_type_display }}</span></td>
+          <td data-label="{% trans 'حالة الملكية' %}">
             {% if asset.is_verified %}
             <span class="badge badge-success"><i class="bi bi-patch-check-fill"></i> {% trans "موثق" %}</span>
             {% else %}
             <span class="badge badge-warning"><i class="bi bi-hourglass-split"></i> {% trans "بانتظار التحقق" %}</span>
             {% endif %}
           </td>
-          <td>
+          <td data-label="{% trans 'آخر فحص' %}" class="text-xs text-muted num">
+            {% if asset.last_scan_at %}{{ asset.last_scan_at|date:"Y/m/d H:i" }}{% else %}—{% endif %}
+          </td>
+          <td data-label="{% trans 'الثغرات' %}">
+            <span class="badge {% if asset.open_vuln_count > 0 %}badge-high{% else %}badge-low{% endif %} num">{{ asset.open_vuln_count }}</span>
+          </td>
+          <td data-label="{% trans 'درجة الأمان' %}">
             {% if asset.latest_score is not None %}
-            <span class="fw-bold {% if asset.latest_score >= 85 %}text-low{% elif asset.latest_score >= 70 %}text-teal{% elif asset.latest_score >= 50 %}text-high{% else %}text-critical{% endif %}">
+            <span class="fw-bold num {% if asset.latest_score >= 85 %}text-low{% elif asset.latest_score >= 70 %}text-teal{% elif asset.latest_score >= 50 %}text-high{% else %}text-critical{% endif %}">
               {{ asset.latest_score|floatformat:1 }} / 100
             </span>
             {% else %}—{% endif %}
           </td>
-          <td>
+          <td data-label="">
             <div class="d-flex gap-1">
-              <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-secondary btn-sm">
-                <i class="bi bi-eye"></i> {% trans "التفاصيل" %}
+              <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-secondary btn-sm" title="{% trans 'التفاصيل' %}">
+                <i class="bi bi-eye"></i>
               </a>
               {% if asset.is_verified %}
-              <a href="{% url 'scanner:job_list' %}?asset={{ asset.pk }}" class="btn btn-primary btn-sm">
-                <i class="bi bi-radar"></i> {% trans "فحص" %}
+              <a href="{% url 'scanner:job_list' %}?asset={{ asset.pk }}" class="btn btn-primary btn-sm" title="{% trans 'تشغيل فحص' %}">
+                <i class="bi bi-radar"></i>
               </a>
+              {% endif %}
+              {% if user.is_org_admin or user.is_platform_admin %}
+              <form method="post" action="{% url 'assets:delete' asset.pk %}" class="d-inline" data-confirm="{% trans 'هل أنت متأكد من حذف هذا الأصل وإيقاف فحوصاته؟' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm" title="{% trans 'حذف الأصل' %}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
               {% endif %}
             </div>
           </td>
