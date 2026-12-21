@@ -2,11 +2,16 @@ from .base import *
 import os
 
 DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', 'testserver', '.trycloudflare.com']
+ALLOWED_HOSTS = [
+    'localhost', '127.0.0.1', '0.0.0.0', 'testserver',
+    '.trycloudflare.com', '.lhr.life', '.localhost.run',
+]
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:8000',
     'http://127.0.0.1:8000',
     'https://*.trycloudflare.com',
+    'https://*.lhr.life',
+    'https://*.localhost.run',
 ]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
