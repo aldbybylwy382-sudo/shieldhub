@@ -2,7 +2,13 @@ from .base import *
 import os
 
 DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', 'testserver']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', 'testserver', '.trycloudflare.com']
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+    'https://*.trycloudflare.com',
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Database: Use PostgreSQL if DB_ENGINE=postgres, otherwise SQLite for zero-friction local dev
 if config('USE_POSTGRES', default=False, cast=bool):
