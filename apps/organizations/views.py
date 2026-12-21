@@ -105,7 +105,16 @@ def org_detail_view(request):
 @login_required
 @platform_admin_required
 def admin_dashboard_view(request):
+    import os
+    import shutil
+    from django.conf import settings
+
     ai_status = AIEngine().status()
+    nmap_cfg = getattr(settings, 'NMAP_PATH', 'nmap')
+    nikto_cfg = getattr(settings, 'NIKTO_PATH', 'nikto')
+    nmap_ready = bool(os.path.exists(nmap_cfg) or shutil.which(nmap_cfg))
+    nikto_ready = bool(os.path.exists(nikto_cfg) or shutil.which(nikto_cfg))
+
     orgs = Organization.objects.all().order_by('-created_at')[:10]
     pending_assets = Asset.objects.filter(
         is_active=True, verification_status=Asset.VerificationStatus.PENDING
@@ -114,6 +123,8 @@ def admin_dashboard_view(request):
 
     return render(request, 'admin_panel/dashboard.html', {
         'ai_status': ai_status,
+        'nmap_ready': nmap_ready,
+        'nikto_ready': nikto_ready,
         'total_orgs': Organization.objects.count(),
         'total_users': User.objects.count(),
         'total_assets': Asset.objects.filter(is_active=True).count(),

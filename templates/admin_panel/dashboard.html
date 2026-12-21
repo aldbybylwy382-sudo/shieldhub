@@ -19,6 +19,12 @@
     <span class="card-title"><i class="bi bi-cpu"></i> {% trans "حالة محرك الذكاء الاصطناعي والأنظمة" %}</span>
   </div>
   <div class="d-flex gap-2" style="flex-wrap:wrap;">
+    <span class="badge {% if nmap_ready %}badge-success{% else %}badge-danger{% endif %}">
+      Nmap Engine: {% if nmap_ready %}{% trans "جاهز" %}{% else %}{% trans "معطل" %}{% endif %}
+    </span>
+    <span class="badge {% if nikto_ready %}badge-success{% else %}badge-danger{% endif %}">
+      Nikto Engine: {% if nikto_ready %}{% trans "جاهز" %}{% else %}{% trans "معطل" %}{% endif %}
+    </span>
     <span class="badge {% if ai_status.gemini_configured %}badge-success{% else %}badge-warning{% endif %}">
       Gemini API: {% if ai_status.gemini_configured %}{% trans "مفعّل" %} ({{ ai_status.model }}){% else %}{% trans "غير مهيأ (Fallback نشط)" %}{% endif %}
     </span>

@@ -71,7 +71,9 @@
           <option value="dns_txt" {% if asset.verification_method == 'dns_txt' %}selected{% endif %}>DNS TXT Record</option>
           <option value="html_file" {% if asset.verification_method == 'html_file' %}selected{% endif %}>HTML File Upload</option>
           {% if user.is_platform_admin %}
-          <option value="manual">{% trans "موافقة يدوية من مدير المنصة" %}</option>
+          <option value="manual" {% if asset.verification_method == 'manual' %}selected{% endif %}>{% trans "موافقة يدوية من مدير المنصة" %}</option>
+          {% elif is_debug %}
+          <option value="manual" {% if asset.verification_method == 'manual' %}selected{% endif %}>{% trans "تفويض اختبار أكاديمي / مختبري" %}</option>
           {% endif %}
         </select>
       </div>

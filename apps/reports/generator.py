@@ -547,16 +547,24 @@ class ShieldHubReportGenerator:
             v_title = (vuln.title_ar or vuln.title) if self.is_arabic else vuln.title
             sev_label = self._ar(SEVERITY_LABELS_AR.get(vuln.severity, vuln.severity)) if self.is_arabic else vuln.severity.upper()
 
+            rec_lines = [
+                self._ar(line.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
+                for line in rec.splitlines() if line.strip()
+            ]
+            rec_html = '<br/>'.join(rec_lines)
+            clean_title = v_title[:100].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
             vuln_data = [
                 [
-                    Paragraph(f'<b>{self._ar(v_title[:100])}</b>', ParagraphStyle(
-                        'RecTitle', fontSize=10, textColor=NAVY, fontName=self.font_bold
+                    Paragraph(f'<b>{self._ar(clean_title)}</b>', ParagraphStyle(
+                        'RecTitle', fontSize=10, textColor=NAVY, fontName=self.font_bold,
+                        alignment=TA_RIGHT if self.is_arabic else TA_LEFT
                     )),
                     Paragraph(sev_label, ParagraphStyle(
                         'RecSev', fontSize=9, textColor=sev_color, fontName=self.font_bold, alignment=TA_CENTER
                     )),
                 ],
-                [Paragraph(self._ar(rec.replace('\n', '<br/>')), self.body), ''],
+                [Paragraph(rec_html, self.body), ''],
             ]
             rt = Table(vuln_data, colWidths=[13.5*cm, 2.5*cm])
             rt.setStyle(TableStyle([

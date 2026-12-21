@@ -1,0 +1,230 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ShieldHub 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+
+msgid "API Endpoint"
+msgstr "واجهة برمجية (API)"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Admin Action"
+msgstr "إجراء إداري"
+
+msgid "All Levels (Comprehensive)"
+msgstr "جميع المستويات (شامل)"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Asset"
+msgstr "أصل رقمي"
+
+msgid "Asset Name"
+msgstr "اسم الأصل"
+
+msgid "Asset Type"
+msgstr "نوع الأصل"
+
+msgid "Asset Verified"
+msgstr "توثيق ملكية أصل"
+
+msgid "Assets"
+msgstr "الأصول الرقمية"
+
+msgid "Audit Log"
+msgstr "سجل العمليات"
+
+msgid "Audit Logs"
+msgstr "سجلات العمليات"
+
+msgid "Cancelled"
+msgstr "ملغي"
+
+msgid "Completed"
+msgstr "مكتمل"
+
+msgid "Comprehensive Scan"
+msgstr "فحص شامل"
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Critical"
+msgstr "حرج"
+
+msgid "Critical Risk"
+msgstr "خطر حرج"
+
+msgid "DNS TXT Record"
+msgstr "سجل DNS TXT"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Domain / Website"
+msgstr "نطاق / موقع إلكتروني"
+
+msgid "Education"
+msgstr "التعليم"
+
+msgid "English"
+msgstr "الإنجليزية"
+
+msgid "Excellent"
+msgstr "ممتاز"
+
+msgid "Expired"
+msgstr "منتهي"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "False Positive"
+msgstr "إنذار كاذب"
+
+msgid "Finance & Banking"
+msgstr "المال والمصارف"
+
+msgid "Good"
+msgstr "جيد"
+
+msgid "Government"
+msgstr "حكومي"
+
+msgid "HTML File Upload"
+msgstr "رفع ملف HTML"
+
+msgid "Healthcare"
+msgstr "الرعاية الصحية"
+
+msgid "High"
+msgstr "عالٍ"
+
+msgid "IP Address"
+msgstr "عنوان IP"
+
+msgid "IP Range / CIDR"
+msgstr "نطاق عناوين CIDR"
+
+msgid "In Progress"
+msgstr "قيد المعالجة"
+
+msgid "Informational"
+msgstr "معلوماتي"
+
+msgid "Login"
+msgstr "تسجيل دخول"
+
+msgid "Login Failed"
+msgstr "فشل تسجيل الدخول"
+
+msgid "Logout"
+msgstr "تسجيل خروج"
+
+msgid "Low"
+msgstr "منخفض"
+
+msgid "Manual"
+msgstr "يدوي"
+
+msgid "Manual Verification by Admin"
+msgstr "اعتماد يدوي / تفويض"
+
+msgid "Manually Approved"
+msgstr "معتمد التفويض"
+
+msgid "Manufacturing"
+msgstr "الصناعة"
+
+msgid "Medium"
+msgstr "متوسط"
+
+msgid "Open"
+msgstr "مفتوحة"
+
+msgid "Organization"
+msgstr "المنشأة"
+
+msgid "Organization Administrator"
+msgstr "مدير منشأة"
+
+msgid "Organization Member"
+msgstr "عضو منشأة"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Pending Verification"
+msgstr "بانتظار التحقق"
+
+msgid "Platform Administrator"
+msgstr "مدير المنصة"
+
+msgid "Quick + Standard"
+msgstr "سريع + قياسي"
+
+msgid "Quick Only"
+msgstr "سريع فقط"
+
+msgid "Quick Scan"
+msgstr "فحص سريع"
+
+msgid "Report Exported"
+msgstr "تصدير تقرير"
+
+msgid "Report Shared"
+msgstr "مشاركة تقرير"
+
+msgid "Resolved"
+msgstr "تمت المعالجة"
+
+msgid "Retail & E-Commerce"
+msgstr "التجزئة والتجارة الإلكترونية"
+
+msgid "Risk Accepted"
+msgstr "خطر مقبول"
+
+msgid "Running"
+msgstr "جاري الفحص"
+
+msgid "Scan Cancelled"
+msgstr "إلغاء فحص"
+
+msgid "Scan Started"
+msgstr "بدء فحص"
+
+msgid "Standard Scan"
+msgstr "فحص قياسي"
+
+msgid "Suspended"
+msgstr "موقوف"
+
+msgid "Technology"
+msgstr "التقنية"
+
+msgid "Trial"
+msgstr "تجريبي"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Verification Failed"
+msgstr "فشل التحقق"
+
+msgid "Verified"
+msgstr "موثق"
+
+msgid "Warning"
+msgstr "تحذير"
+
+msgid "Web Application"
+msgstr "تطبيق ويب"

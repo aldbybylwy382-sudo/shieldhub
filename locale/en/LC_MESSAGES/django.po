@@ -1,0 +1,1082 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ShieldHub 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "آخر الفحوصات"
+msgstr "Recent Scans"
+
+msgid "آخر فحص"
+msgstr "Last Scan"
+
+msgid "أجرِ فحصاً لرؤية درجة الأمان"
+msgstr "Run a scan to view the Security Score"
+
+msgid "أحدث درجة أمان"
+msgstr "Latest Security Score"
+
+msgid "أخرى"
+msgstr "Other"
+
+msgid "أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور."
+msgstr "Enter your email address to receive a password reset link."
+
+msgid "أدر أمنك السيبراني باحترافية"
+msgstr "Manage your cybersecurity posture professionally"
+
+msgid "أصول بانتظار إثبات الملكية / الاعتماد اليدوي"
+msgstr "Assets Pending Ownership Verification / Manual Approval"
+
+msgid "أضف أصلاً رقمياً وتحقق من ملكيته لبدء أول فحص أمني"
+msgstr "Add a digital asset and verify ownership to start your first security scan"
+
+msgid "أضف النطاقات وعناوين IP المصرح بفحصها وأثبت ملكيتها قبل بدء الفحص"
+msgstr "Add authorized domains and public IPs and verify ownership before scanning"
+
+msgid "أعضاء المنشأة"
+msgstr "Organization Members"
+
+msgid "أعلى معامل (M)"
+msgstr "Highest Multiplier (M)"
+
+msgid "أكمل فحصاً أمنياً ثم قم بتوليد تقرير PDF أو JSON."
+msgstr "Complete a security scan first, then generate a PDF or JSON report."
+
+msgid "أو"
+msgstr "OR"
+
+msgid "أو ملف التحقق عبر HTTP/HTTPS:"
+msgstr "Or HTTP/HTTPS Verification File:"
+
+msgid "أولوية"
+msgstr "Priority"
+
+msgid "إجراء"
+msgstr "Action"
+
+msgid "إجمالي الفحوصات"
+msgstr "Total Scans"
+
+msgid "إدارة الأصول"
+msgstr "Manage Assets"
+
+msgid "إدارة الأصول الرقمية"
+msgstr "Digital Assets Management"
+
+msgid "إدارة الباقات"
+msgstr "Manage Plans"
+
+msgid "إدارة الثغرات الأمنية"
+msgstr "Vulnerability Management"
+
+msgid "إدارة الشركات"
+msgstr "Manage Organizations"
+
+msgid "إدارة المنشأة والفريق"
+msgstr "Organization & Team Management"
+
+msgid "إدارة المنصة"
+msgstr "Platform Administration"
+
+msgid "إدارة باقات الاشتراك (مدير المنصة)"
+msgstr "Subscription Plans Management (Platform Admin)"
+
+msgid "إدارة جميع الشركات والاشتراكات"
+msgstr "Manage All Organizations & Subscriptions"
+
+msgid "إذا كان البريد الإلكتروني مسجلاً لدينا، فسيتم إرسال تعليمات إعادة تعيين كلمة المرور."
+msgstr "If the email is registered, password reset instructions will be sent."
+
+msgid "إرسال رابط الاستعادة"
+msgstr "Send Recovery Link"
+
+msgid "إضافة أصل"
+msgstr "Add Asset"
+
+msgid "إضافة أصل جديد"
+msgstr "Add New Asset"
+
+msgid "إضافة أصل رقمي جديد"
+msgstr "Add New Digital Asset"
+
+msgid "إضافة أول أصل"
+msgstr "Add First Asset"
+
+msgid "إضافة العضو"
+msgstr "Add Member"
+
+msgid "إضافة باقة جديدة"
+msgstr "Add New Plan"
+
+msgid "إضافة عضو للفريق"
+msgstr "Add Team Member"
+
+msgid "إعادة تعيين"
+msgstr "Reset"
+
+msgid "إعدادات الحساب الشخصي"
+msgstr "Personal Account Settings"
+
+msgid "إلغاء"
+msgstr "Cancel"
+
+msgid "إنشاء الباقة"
+msgstr "Create Plan"
+
+msgid "إنشاء الحساب والمنشأة"
+msgstr "Create Account & Organization"
+
+msgid "إنشاء تقرير جديد من فحص مكتمل"
+msgstr "Generate New Report from Completed Scan"
+
+msgid "إنشاء حساب جديد"
+msgstr "Create New Account"
+
+msgid "إيقاف المشاركة"
+msgstr "Revoke Sharing"
+
+msgid "ابدأ بإضافة نطاق موقعك أو عنوان الخادم العام المملوك لمنشأتك."
+msgstr "Start by adding your website domain or public server IP owned by your organization."
+
+msgid "ابدأ تقييم الأمن السيبراني لمنشأتك خلال دقائق"
+msgstr "Start assessing your organization's cybersecurity within minutes"
+
+msgid "اختر الأصل الموثق"
+msgstr "Select Verified Asset"
+
+msgid "اختر القطاع..."
+msgstr "Select Industry..."
+
+msgid "اختر طريقة التحقق"
+msgstr "Select Verification Method"
+
+msgid "استعادة الوصول إلى حسابك"
+msgstr "Recover access to your account"
+
+msgid "استعادة كلمة المرور"
+msgstr "Password Recovery"
+
+msgid "استهلاك الأصول في الباقة"
+msgstr "Plan Asset Usage"
+
+msgid "استهلاك الباقة"
+msgstr "Plan Usage"
+
+msgid "اسم الأصل"
+msgstr "Asset Name"
+
+msgid "اسم الباقة (EN)"
+msgstr "Plan Name (EN)"
+
+msgid "اسم العائلة"
+msgstr "Last Name"
+
+msgid "اسم المنشأة"
+msgstr "Organization Name"
+
+msgid "اشتراك المنشأة منتهي أو موقوف"
+msgstr "Organization subscription is expired or suspended"
+
+msgid "اشتراكك منتهي أو موقوف. يرجى تجديد الباقة."
+msgstr "Your subscription is expired or suspended. Please renew your plan."
+
+msgid "اعتماد يدوي"
+msgstr "Manual Approve"
+
+msgid "الأدوات"
+msgstr "Tools"
+
+msgid "الأصل"
+msgstr "Asset"
+
+msgid "الأصل:"
+msgstr "Asset:"
+
+msgid "الأصول"
+msgstr "Assets"
+
+msgid "الأصول الرقمية"
+msgstr "Digital Assets"
+
+msgid "الأصول المستخدمة"
+msgstr "Assets Used"
+
+msgid "الأصول النشطة"
+msgstr "Active Assets"
+
+msgid "الأصول:"
+msgstr "Assets:"
+
+msgid "الأولوية"
+msgstr "Priority"
+
+msgid "الإجراءات"
+msgstr "Actions"
+
+msgid "الإعدادات"
+msgstr "Settings"
+
+msgid "الاسم"
+msgstr "Name"
+
+msgid "الاسم الأول"
+msgstr "First Name"
+
+msgid "الاسم بالعربية"
+msgstr "Arabic Name"
+
+msgid "الاشتراك واستهلاك الباقة"
+msgstr "Subscription & Plan Usage"
+
+msgid "الاشتراك والباقة"
+msgstr "Subscription & Plan"
+
+msgid "الباقات الحالية"
+msgstr "Current Plans"
+
+msgid "الباقات المتاحة"
+msgstr "Available Plans"
+
+msgid "الباقة"
+msgstr "Plan"
+
+msgid "الباقة الحالية"
+msgstr "Current Plan"
+
+msgid "البروتوكول"
+msgstr "Protocol"
+
+msgid "البريد الإلكتروني"
+msgstr "Email Address"
+
+msgid "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+msgstr "Invalid email address or password"
+
+msgid "البريد الإلكتروني للعمل"
+msgstr "Work Email Address"
+
+msgid "البريد الإلكتروني مسجل مسبقاً"
+msgstr "Email address is already registered"
+
+msgid "البريد الرسمي"
+msgstr "Official Contact Email"
+
+msgid "البيانات الشخصية"
+msgstr "Personal Profile"
+
+msgid "التاريخ"
+msgstr "Date"
+
+msgid "التجزئة والتجارة الإلكترونية"
+msgstr "Retail & E-Commerce"
+
+msgid "التحقق الآن"
+msgstr "Verify Now"
+
+msgid "التحقق من ملكية الأصل والتفويض"
+msgstr "Asset Ownership & Authorization Verification"
+
+msgid "التعليم"
+msgstr "Education"
+
+msgid "التفاصيل"
+msgstr "Details"
+
+msgid "التقارير"
+msgstr "Reports"
+
+msgid "التقارير الصادرة"
+msgstr "Generated Reports"
+
+msgid "التقنية"
+msgstr "Technology"
+
+msgid "التوافر (Availability)"
+msgstr "Availability"
+
+msgid "التوصيات العلاجية"
+msgstr "Remediation Recommendations"
+
+msgid "التوصية"
+msgstr "Recommendation"
+
+msgid "التوصية العلاجية"
+msgstr "Remediation Recommendation"
+
+msgid "الثغرات"
+msgstr "Vulnerabilities"
+
+msgid "الثغرات الأمنية"
+msgstr "Security Vulnerabilities"
+
+msgid "الثغرات المكتشفة والتوصيات"
+msgstr "Discovered Vulnerabilities & Recommendations"
+
+msgid "الثغرات والتوصيات"
+msgstr "Vulnerabilities & Recommendations"
+
+msgid "الثغرة"
+msgstr "Vulnerability"
+
+msgid "الجهات الحكومية"
+msgstr "Government"
+
+msgid "الحالة"
+msgstr "Status"
+
+msgid "الحالية"
+msgstr "Current"
+
+msgid "الخدمة"
+msgstr "Service"
+
+msgid "الخصم (W×M)"
+msgstr "Deduction (W×M)"
+
+msgid "الخصم من الدرجة"
+msgstr "Score Deduction"
+
+msgid "الخطورة"
+msgstr "Severity"
+
+msgid "الدور"
+msgstr "Role"
+
+msgid "الدولة"
+msgstr "Country"
+
+msgid "الرعاية الصحية"
+msgstr "Healthcare"
+
+msgid "السرية (Confidentiality)"
+msgstr "Confidentiality"
+
+msgid "السعر الشهري ($)"
+msgstr "Monthly Price ($)"
+
+msgid "الشركات"
+msgstr "Organizations"
+
+msgid "الشركات المسجلة"
+msgstr "Registered Organizations"
+
+msgid "الصيغة"
+msgstr "Format"
+
+msgid "الطريقة:"
+msgstr "Method:"
+
+msgid "العربية"
+msgstr "Arabic"
+
+msgid "العمق"
+msgstr "Scan Depth"
+
+msgid "العمليات"
+msgstr "Operations"
+
+msgid "العملية"
+msgstr "Action"
+
+msgid "العودة لتسجيل الدخول"
+msgstr "Back to Login"
+
+msgid "العودة للوحة التحكم"
+msgstr "Back to Dashboard"
+
+msgid "الفحوصات"
+msgstr "Scans"
+
+msgid "الفحوصات الأمنية"
+msgstr "Security Scans"
+
+msgid "الفحوصات الشهرية"
+msgstr "Monthly Scans"
+
+msgid "الفحوصات هذا الشهر"
+msgstr "Scans This Month"
+
+msgid "الفحوصات/شهر"
+msgstr "Scans/Month"
+
+msgid "الفحوصات/شهر:"
+msgstr "Scans/Month:"
+
+msgid "القائمة الجانبية"
+msgstr "Sidebar Navigation"
+
+msgid "القطاع"
+msgstr "Industry"
+
+msgid "اللغة"
+msgstr "Language"
+
+msgid "اللغة المفضلة"
+msgstr "Preferred Language"
+
+msgid "المال والمصارف"
+msgstr "Finance & Banking"
+
+msgid "المتبقي:"
+msgstr "Quota Usage:"
+
+msgid "المحتوى المطلوب داخل الملف:"
+msgstr "Required file content:"
+
+msgid "المدة"
+msgstr "Duration"
+
+msgid "المدة (أيام)"
+msgstr "Duration (Days)"
+
+msgid "المستخدم"
+msgstr "User"
+
+msgid "المستخدمون"
+msgstr "Users"
+
+msgid "المستخدمون:"
+msgstr "Users:"
+
+msgid "المستوى"
+msgstr "Scan Level"
+
+msgid "المشاركة"
+msgstr "Sharing"
+
+msgid "المشاركة الآمنة للتقرير"
+msgstr "Secure Report Sharing"
+
+msgid "المصدر"
+msgstr "Source"
+
+msgid "المعرف"
+msgstr "ID"
+
+msgid "المقارنة مع الفحص السابق:"
+msgstr "Comparison with Previous Scan:"
+
+msgid "الملخص التنفيذي"
+msgstr "Executive Summary"
+
+msgid "المنافذ والخدمات"
+msgstr "Ports & Services"
+
+msgid "المنافذ والخدمات المكتشفة (Nmap)"
+msgstr "Discovered Open Ports & Services (Nmap)"
+
+msgid "المنتج والإصدار"
+msgstr "Product & Version"
+
+msgid "المنشأة"
+msgstr "Organization"
+
+msgid "المنفذ"
+msgstr "Port"
+
+msgid "الموقع الإلكتروني"
+msgstr "Website"
+
+msgid "النزاهة (Integrity)"
+msgstr "Integrity"
+
+msgid "النوع"
+msgstr "Type"
+
+msgid "الهدف"
+msgstr "Target"
+
+msgid "الهدف (النطاق / IP العام / URL)"
+msgstr "Target (Domain / Public IP / URL)"
+
+msgid "الهدف محظور أمنياً:"
+msgstr "Target blocked by security policy:"
+
+msgid "الوزن (W)"
+msgstr "Weight (W)"
+
+msgid "الوصف"
+msgstr "Description"
+
+msgid "الوصف وتفسير الخطورة"
+msgstr "Description & Risk Explanation"
+
+msgid "الوقت"
+msgstr "Timestamp"
+
+msgid "انتهت صلاحية رابط المشاركة أو تم إلغاؤه"
+msgstr "This shared report link has expired or been revoked"
+
+msgid "انتهى:"
+msgstr "Completed:"
+
+msgid "باقتك الحالية:"
+msgstr "Current Plan:"
+
+msgid "بانتظار التحقق"
+msgstr "Pending Verification"
+
+msgid "بدء الفحص الآن"
+msgstr "Start Scan Now"
+
+msgid "بدء فحص أمني جديد"
+msgstr "Launch New Security Scan"
+
+msgid "بدأ:"
+msgstr "Started:"
+
+msgid "بيانات المنشأة"
+msgstr "Organization Profile"
+
+msgid "تأثير CIA والوزن"
+msgstr "CIA Impact & Weight"
+
+msgid "تأكيد كلمة المرور"
+msgstr "Confirm Password"
+
+msgid "تاريخ الإصدار"
+msgstr "Generated Date"
+
+msgid "تاريخ الإضافة"
+msgstr "Date Added"
+
+msgid "تبديل الحالة"
+msgstr "Toggle Status"
+
+msgid "تبديل القائمة"
+msgstr "Toggle Sidebar"
+
+msgid "تحديث الحالة"
+msgstr "Update Status"
+
+msgid "تحذير"
+msgstr "Warning"
+
+msgid "تحميل"
+msgstr "Download"
+
+msgid "تحميل التقرير"
+msgstr "Download Report"
+
+msgid "ترقية / تعيين باقة"
+msgstr "Assign / Upgrade Plan"
+
+msgid "تسجيل الخروج"
+msgstr "Sign Out"
+
+msgid "تسجيل الدخول"
+msgstr "Sign In"
+
+msgid "تسجيل منشأة جديدة"
+msgstr "Register New Organization"
+
+msgid "تشغيل فحص"
+msgstr "Run Scan"
+
+msgid "تشغيل فحص الآن"
+msgstr "Run Scan Now"
+
+msgid "تشغيل ومتابعة الفحوصات الأمنية"
+msgstr "Run & Monitor Security Scans"
+
+msgid "تصفية"
+msgstr "Filter"
+
+msgid "تطور درجة الأمان"
+msgstr "Security Score Trend"
+
+msgid "تعذر التحقق:"
+msgstr "Verification failed:"
+
+msgid "تعطيل"
+msgstr "Deactivate"
+
+msgid "تعيين"
+msgstr "Assign"
+
+msgid "تفاصيل الأصل:"
+msgstr "Asset Details:"
+
+msgid "تفاصيل التقرير"
+msgstr "Report Details"
+
+msgid "تفاصيل الثغرة الأمنية"
+msgstr "Vulnerability Details"
+
+msgid "تفاصيل الفحص"
+msgstr "Scan Details"
+
+msgid "تفاصيل الفحص الأمني"
+msgstr "Security Scan Details"
+
+msgid "تفعيل"
+msgstr "Activate"
+
+msgid "تفعيل رابط مشاركة آمن"
+msgstr "Enable Secure Share Link"
+
+msgid "تفويض اختبار أكاديمي / مختبري"
+msgstr "Academic / Lab Authorization"
+
+msgid "تقارير التقييم الأمني"
+msgstr "Security Assessment Reports"
+
+msgid "تقرير التقييم الأمني"
+msgstr "Security Assessment Report"
+
+msgid "تقرير مشارك"
+msgstr "Shared Report"
+
+msgid "تم إطلاق مهمة الفحص بنجاح!"
+msgstr "Security scan launched successfully!"
+
+msgid "تم إلغاء الفحص"
+msgstr "Scan cancelled"
+
+msgid "تم إنشاء الباقة بنجاح"
+msgstr "Subscription plan created successfully"
+
+msgid "تم إيقاف رابط المشاركة"
+msgstr "Share link revoked"
+
+msgid "تم استهلاك الحد الشهري للفحوصات في الباقة الحالية"
+msgstr "Monthly scan quota reached for your current plan"
+
+msgid "تم اعتماد ملكية الأصل يدوياً"
+msgstr "Asset ownership manually approved"
+
+msgid "تم التحقق من الملكية"
+msgstr "Ownership Verified"
+
+msgid "تم التحقق من ملكية الأصل بنجاح! يمكنك الآن تشغيل الفحص."
+msgstr "Asset ownership verified! You can now run security scans."
+
+msgid "تم الوصول للحد الأقصى للمستخدمين في باقتك الحالية"
+msgstr "Maximum user limit reached for your current plan"
+
+msgid "تم تحديث الملف الشخصي بنجاح"
+msgstr "Profile updated successfully"
+
+msgid "تم تحديث باقة المنشأة بنجاح"
+msgstr "Organization plan updated successfully"
+
+msgid "تم تحديث بيانات المنشأة بنجاح"
+msgstr "Organization details updated successfully"
+
+msgid "تم تحديث حالة الباقة"
+msgstr "Plan status updated"
+
+msgid "تم تحديث حالة الثغرة بنجاح"
+msgstr "Vulnerability status updated"
+
+msgid "تم تحديث حالة العضو"
+msgstr "Member status updated"
+
+msgid "تم تحديث حالة المنشأة"
+msgstr "Organization status updated"
+
+msgid "تم تسجيل الخروج بنجاح"
+msgstr "Signed out successfully"
+
+msgid "تم تفعيل رابط المشاركة الآمنة"
+msgstr "Secure share link enabled"
+
+msgid "تم توليد التقرير بنجاح"
+msgstr "Report generated successfully"
+
+msgid "تم حذف الأصل بنجاح"
+msgstr "Asset deleted successfully"
+
+msgid "تمت إضافة الأصل بنجاح. يرجى إثبات الملكية قبل تشغيل الفحص."
+msgstr "Asset added successfully. Please verify ownership before scanning."
+
+msgid "تمت إضافة العضو بنجاح"
+msgstr "Team member added successfully"
+
+msgid "توزيع الثغرات حسب الخطورة"
+msgstr "Vulnerabilities by Severity"
+
+msgid "توليد التقرير"
+msgstr "Generate Report"
+
+msgid "توليد تقرير PDF"
+msgstr "Generate PDF Report"
+
+msgid "ثغرات مفتوحة"
+msgstr "Open Vulnerabilities"
+
+msgid "جاهز"
+msgstr "Ready"
+
+msgid "جاهز للربط مع بوابات الدفع مستقبلاً"
+msgstr "Payment gateway integration ready"
+
+msgid "جيد"
+msgstr "Good"
+
+msgid "حالة الملكية"
+msgstr "Ownership Status"
+
+msgid "حالة محرك الذكاء الاصطناعي والأنظمة"
+msgstr "AI Engine & Scanner Tools Health"
+
+msgid "حد الأصول (-1 مفتوح)"
+msgstr "Max Assets (-1 = Unlimited)"
+
+msgid "حد المستخدمين"
+msgstr "Max Users"
+
+msgid "حذف"
+msgstr "Delete"
+
+msgid "حرج:"
+msgstr "Critical:"
+
+msgid "حرجة"
+msgstr "Critical"
+
+msgid "حسابك غير مرتبط بمنشأة محددة"
+msgstr "Your account is not linked to a specific organization"
+
+msgid "حسابي"
+msgstr "My Profile"
+
+msgid "حفظ الأصل"
+msgstr "Save Asset"
+
+msgid "حفظ التعديلات"
+msgstr "Save Changes"
+
+msgid "حفظ التغييرات"
+msgstr "Save Changes"
+
+msgid "خاص"
+msgstr "Private"
+
+msgid "خطر حرج"
+msgstr "Critical Risk"
+
+msgid "خوادم الويب"
+msgstr "Web Servers"
+
+msgid "درجة الأمان"
+msgstr "Security Score"
+
+msgid "درجة الأمان الحالية"
+msgstr "Current Security Score"
+
+msgid "درجة الأمان والملخص التنفيذي"
+msgstr "Security Score & Executive Summary"
+
+msgid "درجة الأمان:"
+msgstr "Security Score:"
+
+msgid "رقم الجوال"
+msgstr "Phone Number"
+
+msgid "رقم الفحص"
+msgstr "Scan ID"
+
+msgid "سجل DNS TXT:"
+msgstr "DNS TXT Record:"
+
+msgid "سجل العمليات"
+msgstr "Audit Log"
+
+msgid "سجل الفحوصات"
+msgstr "Scan History"
+
+msgid "سجل الفحوصات لهذا الأصل"
+msgstr "Scan History for This Asset"
+
+msgid "سجل المراجعة والعمليات (Audit Log)"
+msgstr "Security & Operations Audit Log"
+
+msgid "سيكون متاحاً قريباً"
+msgstr "Coming soon"
+
+msgid "شركة المثال المحدودة"
+msgstr "Example Company Ltd."
+
+msgid "صالح لمدة 30 يوماً"
+msgstr "Valid for 30 days"
+
+msgid "صالح لمدة 7 أيام"
+msgstr "Valid for 7 days"
+
+msgid "صالح ليوم واحد"
+msgstr "Valid for 1 day"
+
+msgid "صلاحية مدير المنشأة مطلوبة لحذف الأصول"
+msgstr "Organization Admin role is required to delete assets"
+
+msgid "طريقة إثبات الملكية"
+msgstr "Verification Method"
+
+msgid "عالٍ:"
+msgstr "High:"
+
+msgid "عرض"
+msgstr "View"
+
+msgid "عرض الكل"
+msgstr "View All"
+
+msgid "عضو"
+msgstr "Member"
+
+msgid "عضو (Org Member)"
+msgstr "Organization Member"
+
+msgid "عمق الفحص"
+msgstr "Scan Depth"
+
+msgid "عمق الفحص المتاح"
+msgstr "Allowed Scan Depth"
+
+msgid "عن الفحص السابق"
+msgstr "vs previous scan"
+
+msgid "غير محدود"
+msgstr "Unlimited"
+
+msgid "غير مهيأ (Fallback نشط)"
+msgstr "Not Configured (Fallback Active)"
+
+msgid "غير موثق"
+msgstr "Unverified"
+
+msgid "غير مُشارك"
+msgstr "Not Shared"
+
+msgid "فتح الرابط"
+msgstr "Open Link"
+
+msgid "فحص"
+msgstr "Scan"
+
+msgid "فحص سريع (Quick Scan)"
+msgstr "Quick Scan"
+
+msgid "فحص شامل (Comprehensive Scan)"
+msgstr "Comprehensive Scan"
+
+msgid "فحص قياسي (Standard Scan)"
+msgstr "Standard Scan"
+
+msgid "فحوصات/شهر (-1 مفتوح)"
+msgstr "Scans/Month (-1 = Unlimited)"
+
+msgid "قريباً"
+msgstr "Coming Soon"
+
+msgid "كل الحالات"
+msgstr "All Statuses"
+
+msgid "كل العمليات"
+msgstr "All Actions"
+
+msgid "كل المصادر"
+msgstr "All Sources"
+
+msgid "كل مستويات الخطورة"
+msgstr "All Severities"
+
+msgid "كلمة المرور"
+msgstr "Password"
+
+msgid "كلمة المرور المؤقتة"
+msgstr "Temporary Password"
+
+msgid "كلمة المرور يجب أن تكون 8 أحرف على الأقل"
+msgstr "Password must be at least 8 characters"
+
+msgid "كلمتا المرور غير متطابقتين"
+msgstr "Passwords do not match"
+
+msgid "لا توجد أصول مسجلة بعد"
+msgstr "No digital assets registered yet"
+
+msgid "لا توجد أصول موثقة الملكية بعد. يجب إضافة أصل وإثبات ملكيته قبل تشغيل الفحص."
+msgstr "No verified assets yet. Please add an asset and verify ownership before running a scan."
+
+msgid "لا توجد تقارير مصدرة بعد"
+msgstr "No reports generated yet"
+
+msgid "لا توجد ثغرات مطابقة"
+msgstr "No matching vulnerabilities found"
+
+msgid "لا توجد ثغرات مكتشفة."
+msgstr "No vulnerabilities discovered."
+
+msgid "لا توجد سجلات مطابقة."
+msgstr "No matching audit records."
+
+msgid "لا توجد طلبات معلقة."
+msgstr "No pending verification requests."
+
+msgid "لا توجد عمليات فحص مسجلة."
+msgstr "No scan jobs recorded yet."
+
+msgid "لا توجد فحوصات بعد"
+msgstr "No scans yet"
+
+msgid "لا يُسمح بتشغيل الفحوصات الأمنية إلا بعد إثبات ملكية الأصل أو التفويض الصريح."
+msgstr "Security scans are strictly prohibited until asset ownership or explicit authorization is verified."
+
+msgid "لديك حساب بالفعل؟"
+msgstr "Already have an account?"
+
+msgid "لم يتم رصد ثغرات في هذا الفحص."
+msgstr "No vulnerabilities detected in this scan."
+
+msgid "لم يتم فحص هذا الأصل بعد."
+msgstr "This asset has not been scanned yet."
+
+msgid "لوحة التحكم"
+msgstr "Dashboard"
+
+msgid "لوحة التحكم الأمنية"
+msgstr "Security Dashboard"
+
+msgid "لوحة المدير العام"
+msgstr "Platform Admin Panel"
+
+msgid "لوحة مدير المنصة"
+msgstr "Platform Admin Dashboard"
+
+msgid "لوحة مدير منصة ShieldHub"
+msgstr "ShieldHub Platform Admin Panel"
+
+msgid "ليس لديك حساب؟"
+msgstr "Don't have an account?"
+
+msgid "متوسط:"
+msgstr "Medium:"
+
+msgid "مثال: الموقع الرئيسي للشركة"
+msgstr "e.g., Main Corporate Portal"
+
+msgid "مجانية"
+msgstr "Free"
+
+msgid "مدير المنشأة"
+msgstr "Org Admin"
+
+msgid "مدير المنصة"
+msgstr "Platform Admin"
+
+msgid "مدير منشأة (Org Admin)"
+msgstr "Organization Admin"
+
+msgid "مدير منصة ShieldHub"
+msgstr "ShieldHub Platform Administrator"
+
+msgid "مرحباً"
+msgstr "Welcome"
+
+msgid "مرحباً بعودتك"
+msgstr "Welcome Back"
+
+msgid "مرحباً بك في ShieldHub! تم إنشاء حسابك بنجاح."
+msgstr "Welcome to ShieldHub! Your account has been created."
+
+msgid "مستوى الفحص"
+msgstr "Scan Level"
+
+msgid "مستوى الفحص المختار غير متاح في باقتك الحالية"
+msgstr "Selected scan level is not available on your current plan"
+
+msgid "معرف الفحص:"
+msgstr "Scan ID:"
+
+msgid "معطل"
+msgstr "Inactive"
+
+msgid "معطلة"
+msgstr "Disabled"
+
+msgid "معلومات الأصل"
+msgstr "Asset Information"
+
+msgid "مفعّل"
+msgstr "Enabled"
+
+msgid "ممتاز"
+msgstr "Excellent"
+
+msgid "منخفض:"
+msgstr "Low:"
+
+msgid "منشأتي"
+msgstr "My Organization"
+
+msgid "منصة تقييم الأمن السيبراني"
+msgstr "Cybersecurity Assessment Platform"
+
+msgid "موافقة يدوية من مدير المنصة"
+msgstr "Manual Approval by Platform Admin"
+
+msgid "موثق"
+msgstr "Verified"
+
+msgid "موقوفة"
+msgstr "Suspended"
+
+msgid "مُشارك"
+msgstr "Shared"
+
+msgid "نسيت كلمة المرور؟"
+msgstr "Forgot password?"
+
+msgid "نشط"
+msgstr "Active"
+
+msgid "نشط حتى"
+msgstr "Active until"
+
+msgid "نشطة"
+msgstr "Active"
+
+msgid "نوع الأصل"
+msgstr "Asset Type"
+
+msgid "هذا البريد الإلكتروني مسجل مسبقاً"
+msgstr "This email is already registered"
+
+msgid "هذا القسم قيد التطوير"
+msgstr "This section is under construction"
+
+msgid "هذا الهدف مسجل مسبقاً في منشأتك"
+msgstr "This target is already registered in your organization"
+
+msgid "هل أنت متأكد من حذف هذا الأصل؟"
+msgstr "Are you sure you want to delete this asset?"
+
+msgid "وصف (اختياري)"
+msgstr "Description (Optional)"
+
+msgid "وصلت للحد الأقصى للأصول المسموح بها في باقتك الحالية."
+msgstr "You have reached the maximum number of assets allowed on your current plan."
+
+msgid "وقت البدء"
+msgstr "Created At"
+
+msgid "يجب أن يكون حسابك مرتبطاً بمنشأة لإضافة أصول"
+msgstr "Your account must belong to an organization to add assets"
+
+msgid "يرجى طلب رابط مشاركة جديد من مالك التقرير."
+msgstr "Please request a new share link from the report owner."
+
+msgid "يوم"
+msgstr "days"
+
+msgid "يوماً متبقياً"
+msgstr "Days Remaining"
+
+msgid "يُحظر إدخال العناوين الداخلية (192.168.x.x, 10.x.x.x, 127.0.0.1) أو عناوين السحابة المحمية."
+msgstr "Internal addresses (192.168.x.x, 10.x.x.x, 127.0.0.1) and cloud metadata IPs are strictly blocked."
