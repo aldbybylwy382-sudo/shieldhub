@@ -5,6 +5,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     'localhost', '127.0.0.1', '0.0.0.0', 'testserver',
     '.trycloudflare.com', '.lhr.life', '.localhost.run',
+    '.serveo.net', '.serveousercontent.com',
 ]
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:8000',
@@ -12,6 +13,8 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.trycloudflare.com',
     'https://*.lhr.life',
     'https://*.localhost.run',
+    'https://*.serveo.net',
+    'https://*.serveousercontent.com',
 ]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
