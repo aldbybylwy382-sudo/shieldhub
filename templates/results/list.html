@@ -36,7 +36,7 @@
 <div class="card">
   {% if vulnerabilities %}
   <div class="table-wrapper">
-    <table>
+    <table class="table-responsive-cards">
       <thead>
         <tr>
           <th>{% trans "الثغرة" %}</th>
@@ -51,19 +51,19 @@
       <tbody>
         {% for v in vulnerabilities %}
         <tr>
-          <td>
+          <td data-label="{% trans 'الثغرة' %}">
             <div class="fw-bold">{% if LANGUAGE_CODE == 'en' %}{{ v.title }}{% else %}{{ v.title_ar|default:v.title }}{% endif %}</div>
             <div class="text-xs text-muted">
               {% if v.cve_id %}<span class="text-teal">{{ v.cve_id }}</span> · {% endif %}
               {% if v.affected_port %}Port {{ v.affected_port }}{% endif %}
             </div>
           </td>
-          <td>{{ v.scan_job.asset.name }}</td>
-          <td><span class="badge badge-{{ v.severity }}">{{ v.get_severity_display }}</span></td>
-          <td><span class="badge badge-info">{{ v.source|upper }}</span></td>
-          <td><code>{{ v.score_contribution|floatformat:1 }}</code></td>
-          <td><span class="badge badge-teal">{{ v.get_status_display }}</span></td>
-          <td><a href="{% url 'results:vulnerability_detail' v.pk %}" class="btn btn-secondary btn-sm">{% trans "التفاصيل" %}</a></td>
+          <td data-label="{% trans 'الأصل' %}">{{ v.scan_job.asset.name }}</td>
+          <td data-label="{% trans 'الخطورة' %}"><span class="badge badge-{{ v.severity }}">{{ v.get_severity_display }}</span></td>
+          <td data-label="{% trans 'المصدر' %}"><span class="badge badge-info">{{ v.source|upper }}</span></td>
+          <td data-label="{% trans 'الخصم (W×M)' %}"><code class="num">{{ v.score_contribution|floatformat:1 }}</code></td>
+          <td data-label="{% trans 'الحالة' %}"><span class="badge badge-teal">{{ v.get_status_display }}</span></td>
+          <td data-label=""><a href="{% url 'results:vulnerability_detail' v.pk %}" class="btn btn-secondary btn-sm">{% trans "التفاصيل" %}</a></td>
         </tr>
         {% endfor %}
       </tbody>

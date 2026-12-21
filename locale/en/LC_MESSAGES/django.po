@@ -535,6 +535,9 @@ msgstr "Organization Profile"
 msgid "تأثير CIA والوزن"
 msgstr "CIA Impact & Weight"
 
+msgid "تأثير الثغرات على مبادئ CIA"
+msgstr "Vulnerability Impact on CIA Principles"
+
 msgid "تأكيد كلمة المرور"
 msgstr "Confirm Password"
 
@@ -708,6 +711,9 @@ msgstr "Generate PDF Report"
 
 msgid "ثغرات مفتوحة"
 msgstr "Open Vulnerabilities"
+
+msgid "ثغرات مكتشفة"
+msgstr "Discovered Findings"
 
 msgid "جاهز"
 msgstr "Ready"

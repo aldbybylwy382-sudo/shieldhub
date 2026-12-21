@@ -44,7 +44,7 @@
     </div>
   </div>
 
-  <div class="progress mb-1">
+  <div class="progress mb-1 {% if job.status == 'running' %}progress-live{% endif %}">
     <div class="progress-bar" data-progress-bar style="width:{{ job.progress_percent }}%;"></div>
   </div>
   <div class="d-flex justify-between text-xs text-muted">
@@ -100,6 +100,22 @@
       <span class="badge badge-medium">{% trans "متوسط:" %} {{ score_obj.medium_count }}</span>
       <span class="badge badge-low">{% trans "منخفض:" %} {{ score_obj.low_count }}</span>
     </div>
+  </div>
+</div>
+{% endif %}
+
+{% if score_obj %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-bottom:1.5rem;">
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="bi bi-pie-chart-fill"></i> {% trans "توزيع الثغرات حسب الخطورة" %}</span></div>
+    <div class="chart-box">
+      <canvas id="vulnSeverityChart" data-counts='{{ sev_counts_json|safe }}'></canvas>
+      <div class="chart-center" style="padding-bottom:2.2rem;"><span class="chart-total">0</span><span class="chart-sub">{% trans "ثغرات مكتشفة" %}</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="bi bi-shield-lock-fill"></i> {% trans "تأثير الثغرات على مبادئ CIA" %}</span></div>
+    <div class="chart-box"><canvas id="ciaChart" data-cia='{{ cia_counts_json|safe }}'></canvas></div>
   </div>
 </div>
 {% endif %}

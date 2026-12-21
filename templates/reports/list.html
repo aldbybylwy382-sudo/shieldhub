@@ -37,7 +37,7 @@
   </div>
   {% if reports %}
   <div class="table-wrapper">
-    <table>
+    <table class="table-responsive-cards">
       <thead>
         <tr>
           <th>{% trans "الأصل" %}</th>
@@ -51,18 +51,18 @@
       <tbody>
         {% for rep in reports %}
         <tr>
-          <td class="fw-bold">{{ rep.scan_job.asset.name }}</td>
-          <td><span class="badge badge-teal">{{ rep.format|upper }}</span></td>
-          <td>{{ rep.get_language_display }}</td>
-          <td>
+          <td data-label="{% trans 'الأصل' %}" class="fw-bold">{{ rep.scan_job.asset.name }}</td>
+          <td data-label="{% trans 'الصيغة' %}"><span class="badge badge-teal">{{ rep.format|upper }}</span></td>
+          <td data-label="{% trans 'اللغة' %}">{{ rep.get_language_display }}</td>
+          <td data-label="{% trans 'المشاركة' %}">
             {% if rep.is_share_valid %}
             <span class="badge badge-success">{% trans "مُشارك" %}</span>
             {% else %}
             <span class="badge badge-info">{% trans "خاص" %}</span>
             {% endif %}
           </td>
-          <td class="text-xs text-muted">{{ rep.created_at|date:"Y/m/d H:i" }}</td>
-          <td>
+          <td data-label="{% trans 'تاريخ الإصدار' %}" class="text-xs text-muted num">{{ rep.created_at|date:"Y/m/d H:i" }}</td>
+          <td data-label="">
             <div class="d-flex gap-1">
               <a href="{% url 'reports:detail' rep.pk %}" class="btn btn-secondary btn-sm"><i class="bi bi-eye"></i> {% trans "عرض" %}</a>
               <a href="{% url 'reports:download' rep.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-download"></i> {% trans "تحميل" %}</a>

@@ -1,12 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 56" fill="none" role="img" aria-label="ShieldHub">
   <defs>
-    <linearGradient id="logoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#00C9A7"/>
-      <stop offset="100%" stop-color="#009E84"/>
+    <linearGradient id="lgBg" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00E0BC"/>
+      <stop offset="1" stop-color="#008F77"/>
+    </linearGradient>
+    <linearGradient id="lgShield" x1="28" y1="12" x2="28" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#12304A"/>
+      <stop offset="1" stop-color="#0A1826"/>
+    </linearGradient>
+    <linearGradient id="lgGloss" x1="28" y1="4" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="48" height="48" rx="12" fill="url(#logoGrad)"/>
-  <path d="M28 13L15 19V29C15 37.3 20.6 44.8 28 47C35.4 44.8 41 37.3 41 29V19L28 13Z" fill="#0D1B2A" fill-opacity="0.9"/>
-  <path d="M22.5 29.5L26.5 33.5L34.5 24.5" stroke="#00C9A7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="36" font-family="Inter, Cairo, sans-serif" font-weight="800" font-size="24" fill="#FFFFFF">Shield<tspan fill="#00C9A7">Hub</tspan></text>
+  <rect x="4" y="4" width="48" height="48" rx="13" fill="url(#lgBg)"/>
+  <rect x="4" y="4" width="48" height="24" rx="13" fill="url(#lgGloss)"/>
+  <path d="M28 11.5 14.5 17v11.2c0 8.6 5.6 16.2 13.5 18.8 7.9-2.6 13.5-10.2 13.5-18.8V17L28 11.5Z" fill="url(#lgShield)" stroke="#BFFFF1" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="m21.8 28.6 4.6 4.6 8.8-9.8" stroke="#5CF0D3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="28" cy="17.6" r="1.7" fill="#5CF0D3"/>
+  <text x="64" y="35.5" font-family="Inter, Cairo, 'Segoe UI', sans-serif" font-weight="800" font-size="25" letter-spacing="-.4" fill="#FFFFFF">Shield<tspan fill="#00D9B5">Hub</tspan></text>
 </svg>

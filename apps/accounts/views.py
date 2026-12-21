@@ -168,6 +168,12 @@ def dashboard_view(request):
         'low': open_vulns.filter(severity='low').count(),
     }
 
+    cia_counts = {
+        'confidentiality': open_vulns.filter(affects_confidentiality=True).count(),
+        'integrity': open_vulns.filter(affects_integrity=True).count(),
+        'availability': open_vulns.filter(affects_availability=True).count(),
+    }
+
     recent_scores = list(scores_qs[:8])
     recent_scores.reverse()
     trend_labels = [s.calculated_at.strftime('%m/%d') for s in recent_scores]
@@ -184,6 +190,7 @@ def dashboard_view(request):
         'recent_scans': scans_qs.order_by('-created_at')[:6],
         'latest_score': scores_qs.first(),
         'vuln_counts_json': json.dumps(vuln_counts),
+        'cia_counts_json': json.dumps(cia_counts),
         'trend_labels_json': json.dumps(trend_labels),
         'trend_scores_json': json.dumps(trend_scores),
     }

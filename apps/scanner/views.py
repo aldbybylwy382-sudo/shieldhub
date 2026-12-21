@@ -1,6 +1,7 @@
 """
 ShieldHub — Scanner Web Views
 """
+import json
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
@@ -121,7 +122,16 @@ def scan_detail_view(request, pk):
         if raw.tool == 'nmap':
             open_ports.extend(raw.parsed_data.get('open_ports', []))
 
+    sev_counts = {s: vulnerabilities.filter(severity=s).count() for s in ['critical', 'high', 'medium', 'low']}
+    cia_counts = {
+        'confidentiality': vulnerabilities.filter(affects_confidentiality=True).count(),
+        'integrity': vulnerabilities.filter(affects_integrity=True).count(),
+        'availability': vulnerabilities.filter(affects_availability=True).count(),
+    }
+
     return render(request, 'scanner/detail.html', {
+        'sev_counts_json': json.dumps(sev_counts),
+        'cia_counts_json': json.dumps(cia_counts),
         'job': job,
         'vulnerabilities': vulnerabilities,
         'raw_results': raw_results,

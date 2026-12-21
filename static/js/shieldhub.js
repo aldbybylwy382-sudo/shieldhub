@@ -227,6 +227,7 @@ const ShieldHub = {
 
   // ── Charts (using Chart.js if available) ─────────────────
   initCharts() {
+    if (window.ShieldCharts) { ShieldCharts.init(); return; }
     this.initScoreGauge();
     this.initVulnChart();
     this.initTrendChart();

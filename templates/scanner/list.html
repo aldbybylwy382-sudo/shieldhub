@@ -43,16 +43,19 @@
       </div>
     </div>
 
-    <!-- Scan Levels Overview -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.25rem;">
+    <!-- Scan Levels Overview (click a card to select it) -->
+    <div class="level-grid">
       {% for key, prof in scan_profiles.items %}
-      <div style="background:var(--color-navy-800);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1rem;">
-        <div class="d-flex justify-between align-center mb-1">
-          <strong class="text-teal">{{ prof.name_ar }}</strong>
-          <span class="badge badge-info">{{ prof.tools|join:" + " }}</span>
-        </div>
+      <div class="level-card {% if key == 'quick' %}active{% endif %}" data-level="{{ key }}" tabindex="0" role="button" onclick="selectScanLevel('{{ key }}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectScanLevel('{{ key }}')}">
+        <h4>{{ prof.name_ar }}</h4>
         <p class="text-xs text-muted">{{ prof.description_ar }}</p>
-        <div class="text-xs text-muted mt-1"><i class="bi bi-clock"></i> {{ prof.estimated_time_ar }}</div>
+        <div class="level-meta">
+          {% for t in prof.tools %}<span class="badge badge-teal">{{ t }}</span>{% endfor %}
+        </div>
+        <div class="level-bars" aria-hidden="true">
+          <b class="on"></b><b class="{% if key != 'quick' %}on{% endif %}"></b><b class="{% if key == 'comprehensive' %}on{% endif %}"></b>
+        </div>
+        <div class="level-time"><i class="bi bi-clock"></i> {{ prof.estimated_time_ar }}</div>
       </div>
       {% endfor %}
     </div>
@@ -148,10 +151,16 @@
 </div>
 
 <script>
+function selectScanLevel(val) {
+  const sel = document.getElementById('scanTypeSelect');
+  if (sel) sel.value = val;
+  updateToolsFromProfile();
+}
 function updateToolsFromProfile() {
   const val = document.getElementById('scanTypeSelect').value;
   document.getElementById('useNmap').checked = true;
   document.getElementById('useNikto').checked = (val === 'standard' || val === 'comprehensive');
+  document.querySelectorAll('.level-card').forEach(c => c.classList.toggle('active', c.dataset.level === val));
 }
 </script>
 {% endblock %}
