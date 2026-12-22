@@ -3,9 +3,9 @@
    Gradient fills, custom tooltips, category-banded gauge, RTL/LTR aware. */
 const ShieldCharts = (() => {
   const COLOR = {
-    teal: '#00C9A7', tealLight: '#5CF0D3', crit: '#FF4757', high: '#FFA502',
-    med: '#ECCC68', low: '#2ED573', info: '#A8B4BF',
-    text: '#9FB0C1', grid: 'rgba(255,255,255,0.055)',
+    teal: '#00C8D7', tealLight: '#38BDF8', crit: '#FF4757', high: '#FFA502',
+    med: '#ECCC68', low: '#2ED573', info: '#9BA8BC',
+    text: '#9BA8BC', grid: 'rgba(148,163,184,0.08)',
   };
   const isAr = () => (document.documentElement.lang || 'ar') === 'ar';
   const nf = (n) => new Intl.NumberFormat(isAr() ? 'ar-u-nu-latn' : 'en-US', { maximumFractionDigits: 1 }).format(n);

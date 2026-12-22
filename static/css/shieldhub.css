@@ -797,30 +797,42 @@ select.form-control { cursor: pointer; appearance: none; }
    Uses logical properties so RTL / LTR both stay correct.
    ============================================================ */
 :root {
+  /* Commercial Cybersecurity SaaS Palette */
+  --color-navy: #0B1220;
+  --color-navy-800: #0E1729;
+  --color-navy-700: #111C2E;
+  --color-navy-600: #17253B;
+  --color-surface: #111C2E;
+  --color-surface-2: #16243A;
+  --color-teal: #00C8D7;
+  --color-teal-light: #38BDF8;
+  --color-teal-dark: #009FB0;
+  --color-secondary: #38BDF8;
+  --color-text: #F3F6FA;
+  --color-text-muted: #9BA8BC;
   /* spacing scale */
   --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem;
   --sp-5: 1.5rem; --sp-6: 2rem;
   /* radius scale (unified) */
   --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
   /* richer surfaces */
-  --surface-grad: linear-gradient(160deg, #1B3049 0%, #162840 55%, #132238 100%);
-  --surface-grad-soft: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0));
-  --brand-grad: linear-gradient(135deg, #00D9B5 0%, #00A98C 100%);
-  --border-subtle: 1px solid rgba(255,255,255,.07);
-  --border-teal: 1px solid rgba(0,201,167,.35);
-  --shadow-soft: 0 1px 2px rgba(0,0,0,.25), 0 6px 18px rgba(3,10,20,.28);
-  --shadow-lift: 0 2px 4px rgba(0,0,0,.3), 0 14px 32px rgba(3,10,20,.38);
-  --ring: 0 0 0 3px rgba(0,201,167,.28);
-  --color-text: #EAF0F6;
-  --color-text-muted: #9FB0C1;
+  --surface-grad: linear-gradient(160deg, #142238 0%, #111C2E 58%, #0E1828 100%);
+  --surface-grad-soft: linear-gradient(180deg, rgba(56,189,248,.04), rgba(255,255,255,0));
+  --brand-grad: linear-gradient(135deg, #00C8D7 0%, #38BDF8 100%);
+  --border-subtle: 1px solid rgba(148,163,184,.12);
+  --border-teal: 1px solid rgba(0,200,215,.38);
+  --shadow-soft: 0 2px 6px rgba(0,0,0,.32), 0 8px 24px rgba(3,8,18,.42);
+  --shadow-lift: 0 4px 10px rgba(0,0,0,.38), 0 16px 36px rgba(3,8,18,.52);
+  --ring: 0 0 0 3px rgba(0,200,215,.3);
 }
 
 body {
   background:
-    radial-gradient(1100px 520px at 85% -10%, rgba(0,201,167,.09), transparent 60%),
-    radial-gradient(900px 480px at -10% 110%, rgba(61,120,255,.06), transparent 60%),
-    var(--color-navy);
+    radial-gradient(1100px 540px at 85% -10%, rgba(0,200,215,.11), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(56,189,248,.08), transparent 60%),
+    #0B1220;
   background-attachment: fixed;
+  color: #F3F6FA;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
