@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: shieldhub-saas
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.cloud_demo
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: CELERY_EAGER
+        value: "True"
+      - key: NMAP_PATH
+        value: /usr/bin/nmap
+      - key: GEMINI_API_KEY
+        sync: false
