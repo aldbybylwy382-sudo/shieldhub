@@ -51,8 +51,9 @@
       {% if user.is_authenticated %}
       <a href="{% url 'dashboard:index' %}" class="btn btn-primary btn-sm"><i class="bi bi-grid-1x2"></i> {% trans "لوحة التحكم" %}</a>
       {% else %}
+      <a href="{% url 'demo_enter' %}" class="btn btn-primary btn-sm"><i class="bi bi-play-circle"></i> {% trans "جرّب المنصة مجاناً" %}</a>
       <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">{% trans "تسجيل الدخول" %}</a>
-      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">{% trans "إنشاء حساب" %}</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-sm">{% trans "إنشاء حساب" %}</a>
       {% endif %}
     </div>
   </div>
@@ -76,7 +77,8 @@
       {% trans "منصة ShieldHub تُمكّن الشركات والمؤسسات من إدارة أصولها الرقمية المصرح بفحصها، وتشغيل فحوصات Nmap وNikto من المتصفح دون تثبيت أي أدوات، وحساب Security Score وفق مبادئ CIA، والحصول على توصيات علاجية ذكية وتقارير PDF عربية وإنجليزية." %}
     </p>
     <div class="d-flex gap-2" style="justify-content:center;flex-wrap:wrap;">
-      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg"><i class="bi bi-rocket-takeoff"></i> {% trans "ابدأ الآن مجاناً" %}</a>
+      <a href="{% url 'demo_enter' %}" class="btn btn-primary btn-lg"><i class="bi bi-play-circle-fill"></i> {% trans "جرّب المنصة مجاناً" %}</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-lg"><i class="bi bi-rocket-takeoff"></i> {% trans "إنشاء حساب حقيقي" %}</a>
       <a href="#contact" class="btn btn-secondary btn-lg"><i class="bi bi-calendar-check"></i> {% trans "اطلب عرضاً توضيحياً" %}</a>
       <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg"><i class="bi bi-box-arrow-in-left"></i> {% trans "تسجيل الدخول" %}</a>
     </div>

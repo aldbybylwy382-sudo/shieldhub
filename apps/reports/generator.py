@@ -239,6 +239,29 @@ class ShieldHubReportGenerator:
         )
 
         story = []
+        is_demo = getattr(self.scan_job.organization, 'contact_email', '').endswith('@demo.shieldhub.local')
+        if is_demo:
+            demo_msg = (
+                "تقرير تجريبي – Demo – غير معتمد كتقييم أمني حقيقي"
+                if self.is_arabic
+                else "DEMO REPORT — Simulated Data — Not an Official Security Assessment"
+            )
+            demo_style = ParagraphStyle(
+                'SH_DemoBanner',
+                fontSize=11,
+                textColor=colors.HexColor('#7C2D12'),
+                fontName=self.font_bold,
+                alignment=TA_CENTER,
+            )
+            banner_tbl = Table([[Paragraph(self._ar(demo_msg), demo_style)]], colWidths=[17 * cm])
+            banner_tbl.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FEF3C7')),
+                ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor('#D97706')),
+                ('TOPPADDING', (0, 0), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ]))
+            story.append(banner_tbl)
+            story.append(Spacer(1, 0.4 * cm))
         story += self._build_cover_page()
         story.append(PageBreak())
         story += self._build_summary_section()

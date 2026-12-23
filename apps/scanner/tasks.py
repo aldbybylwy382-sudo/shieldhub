@@ -50,61 +50,98 @@ def run_scan_task(self, scan_job_id: str):
     try:
         target = scan_job.asset.target
         scan_type = scan_job.scan_type
+        is_guest_demo = getattr(scan_job.organization, 'contact_email', '').endswith('@demo.shieldhub.local')
 
-        # ── Step 1: Nmap ──────────────────────────────────────────────────────
-        if scan_job.use_nmap:
-            scan_job.current_step = 'Running Nmap port & service discovery...'
-            scan_job.progress_percent = 15
+        # ── Safe Demo Sandbox Simulation (never executes real external scans) ─
+        if is_guest_demo:
+            scan_job.current_step = '[DEMO] Running safe simulated Nmap & Nikto assessment...'
+            scan_job.progress_percent = 40
             scan_job.save(update_fields=['current_step', 'progress_percent'])
 
-            nmap = NmapScanner()
-            nmap_data = nmap.scan(target, scan_type)
-
+            nmap_results = {
+                'host': target,
+                'open_ports': [
+                    {'port': 80, 'protocol': 'tcp', 'state': 'open', 'service': {'name': 'http', 'product': 'nginx', 'version': '1.22 (DEMO)'}},
+                    {'port': 443, 'protocol': 'tcp', 'state': 'open', 'service': {'name': 'https', 'product': 'nginx', 'version': '1.22 (DEMO)'}},
+                    {'port': 22, 'protocol': 'tcp', 'state': 'open', 'service': {'name': 'ssh', 'product': 'OpenSSH', 'version': '8.9 (DEMO)'}},
+                ],
+                'findings': [
+                    {'title': 'SSH Version Banner Disclosure [DEMO]', 'severity': 'low', 'port': 22, 'description': '[نتيجة محاكاة تجريبية Demo] كشف إصدار خدمة SSH على المنفذ 22.'},
+                ],
+            }
             RawScanResult.objects.create(
-                scan_job=scan_job,
-                tool=RawScanResult.Tool.NMAP,
-                raw_output=nmap_data['raw'],
-                parsed_data=nmap_data['parsed'],
+                scan_job=scan_job, tool=RawScanResult.Tool.NMAP,
+                raw_output=f"[DEMO SIMULATION] Simulated Nmap scan for {target}",
+                parsed_data=nmap_results,
             )
-            nmap_results = nmap_data['parsed']
+            if scan_job.use_nikto:
+                nikto_results = {
+                    'host': target,
+                    'findings': [
+                        {'title': 'Missing Content-Security-Policy Header [DEMO]', 'severity': 'medium', 'port': 443, 'description': '[نتيجة محاكاة تجريبية Demo] غياب ترويسة الأمان CSP.'},
+                        {'title': 'Missing X-Frame-Options Header [DEMO]', 'severity': 'medium', 'port': 443, 'description': '[نتيجة محاكاة تجريبية Demo] غياب ترويسة X-Frame-Options.'},
+                    ],
+                }
+                RawScanResult.objects.create(
+                    scan_job=scan_job, tool=RawScanResult.Tool.NIKTO,
+                    raw_output=f"[DEMO SIMULATION] Simulated Nikto scan for {target}",
+                    parsed_data=nikto_results,
+                )
+        else:
+            # ── Step 1: Nmap ──────────────────────────────────────────────────
+            if scan_job.use_nmap:
+                scan_job.current_step = 'Running Nmap port & service discovery...'
+                scan_job.progress_percent = 15
+                scan_job.save(update_fields=['current_step', 'progress_percent'])
 
-            scan_job.progress_percent = 45
-            scan_job.current_step = 'Nmap completed'
-            scan_job.save(update_fields=['progress_percent', 'current_step'])
+                nmap = NmapScanner()
+                nmap_data = nmap.scan(target, scan_type)
 
-        # ── Step 2: Nikto ─────────────────────────────────────────────────────
-        if scan_job.use_nikto:
-            scan_job.current_step = 'Running Nikto web vulnerability scan...'
-            scan_job.progress_percent = 55
-            scan_job.save(update_fields=['current_step', 'progress_percent'])
+                RawScanResult.objects.create(
+                    scan_job=scan_job,
+                    tool=RawScanResult.Tool.NMAP,
+                    raw_output=nmap_data['raw'],
+                    parsed_data=nmap_data['parsed'],
+                )
+                nmap_results = nmap_data['parsed']
 
-            port = 443 if target.lower().startswith('https://') else 80
-            use_ssl = target.lower().startswith('https://')
-            if nmap_results:
-                for port_data in nmap_results.get('open_ports', []):
-                    if port_data['port'] in [443, 8443]:
-                        port = port_data['port']
-                        use_ssl = True
-                        break
-                    elif port_data['port'] in [80, 8080]:
-                        port = port_data['port']
-                        use_ssl = False
-                        break
+                scan_job.progress_percent = 45
+                scan_job.current_step = 'Nmap completed'
+                scan_job.save(update_fields=['progress_percent', 'current_step'])
 
-            nikto = NiktoScanner()
-            nikto_data = nikto.scan(target, scan_type, port=port, ssl=use_ssl)
+            # ── Step 2: Nikto ─────────────────────────────────────────────────
+            if scan_job.use_nikto:
+                scan_job.current_step = 'Running Nikto web vulnerability scan...'
+                scan_job.progress_percent = 55
+                scan_job.save(update_fields=['current_step', 'progress_percent'])
 
-            RawScanResult.objects.create(
-                scan_job=scan_job,
-                tool=RawScanResult.Tool.NIKTO,
-                raw_output=nikto_data['raw'],
-                parsed_data=nikto_data['parsed'],
-            )
-            nikto_results = nikto_data['parsed']
+                port = 443 if target.lower().startswith('https://') else 80
+                use_ssl = target.lower().startswith('https://')
+                if nmap_results:
+                    for port_data in nmap_results.get('open_ports', []):
+                        if port_data['port'] in [443, 8443]:
+                            port = port_data['port']
+                            use_ssl = True
+                            break
+                        elif port_data['port'] in [80, 8080]:
+                            port = port_data['port']
+                            use_ssl = False
+                            break
 
-            scan_job.progress_percent = 75
-            scan_job.current_step = 'Nikto completed'
-            scan_job.save(update_fields=['progress_percent', 'current_step'])
+                nikto = NiktoScanner()
+                nikto_data = nikto.scan(target, scan_type, port=port, ssl=use_ssl)
+
+                RawScanResult.objects.create(
+                    scan_job=scan_job,
+                    tool=RawScanResult.Tool.NIKTO,
+                    raw_output=nikto_data['raw'],
+                    parsed_data=nikto_data['parsed'],
+                )
+                nikto_results = nikto_data['parsed']
+
+                scan_job.progress_percent = 75
+                scan_job.current_step = 'Nikto completed'
+                scan_job.save(update_fields=['progress_percent', 'current_step'])
 
         # ── Step 3: Normalization, Deduplication & Classification ───────────────
         scan_job.current_step = 'Normalizing & deduplicating results...'
