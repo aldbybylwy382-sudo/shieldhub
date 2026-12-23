@@ -1,0 +1,255 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldHub — {% trans "منصة تقييم الأمن السيبراني وإدارة الثغرات السحابية" %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'css/shieldhub.css' %}">
+  <style>
+    .pub-nav { position: sticky; top: 0; z-index: 100; background: rgba(11,18,32,.85); backdrop-filter: blur(16px); border-bottom: var(--border-subtle); }
+    .pub-container { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+    .pub-nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 1rem; flex-wrap: wrap; }
+    .pub-links { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    .pub-links a { color: #CBD5E1; font-size: .9rem; font-weight: 600; }
+    .pub-links a:hover { color: #00C8D7; }
+    .hero { padding: 4.5rem 0 3.5rem; text-align: center; }
+    .hero h1 { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 900; line-height: 1.25; margin-bottom: 1rem; }
+    .hero-accent { background: linear-gradient(135deg, #00C8D7, #38BDF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub { max-width: 720px; margin: 0 auto 2rem; color: #9BA8BC; font-size: 1.05rem; line-height: 1.8; }
+    .sec { padding: 3.5rem 0; }
+    .sec-title { text-align: center; margin-bottom: 2.25rem; }
+    .sec-title h2 { font-size: 1.75rem; margin-bottom: .5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+    .shot-img { width: 100%; border-radius: 12px; border: 1px solid rgba(0,200,215,.25); box-shadow: 0 14px 36px rgba(0,0,0,.45); }
+    .faq-item { background: #111C2E; border: var(--border-subtle); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: .75rem; }
+    .faq-item summary { cursor: pointer; font-weight: 700; color: #F3F6FA; }
+    .faq-item p { margin-top: .65rem; color: #9BA8BC; font-size: .92rem; line-height: 1.75; }
+    .pub-footer { border-top: var(--border-subtle); padding: 2.5rem 0; background: #080E1A; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<header class="pub-nav">
+  <div class="pub-container pub-nav-inner">
+    <a href="/" class="d-flex align-center gap-1">
+      <img src="{% static 'img/logo.svg' %}" alt="ShieldHub" style="height:36px;">
+    </a>
+    <nav class="pub-links">
+      <a href="#features">{% trans "المميزات" %}</a>
+      <a href="#how">{% trans "كيف تعمل" %}</a>
+      <a href="#screens">{% trans "الواجهات" %}</a>
+      <a href="#plans">{% trans "الباقات" %}</a>
+      <a href="#faq">{% trans "الأسئلة الشائعة" %}</a>
+      <a href="#contact">{% trans "طلب تجربة" %}</a>
+    </nav>
+    <div class="d-flex gap-1 align-center">
+      {% if user.is_authenticated %}
+      <a href="{% url 'dashboard:index' %}" class="btn btn-primary btn-sm"><i class="bi bi-grid-1x2"></i> {% trans "لوحة التحكم" %}</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">{% trans "تسجيل الدخول" %}</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">{% trans "إنشاء حساب" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% if messages %}
+<div class="pub-container mt-2">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">
+    <span>{{ message }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="hero">
+  <div class="pub-container">
+    <span class="badge badge-teal mb-2"><i class="bi bi-shield-check"></i> {% trans "منصة سحابية متكاملة للأمن السيبراني وإدارة الثغرات" %}</span>
+    <h1>{% trans "اكتشف ثغرات منشأتك وقِس مستوى أمانك" %} <span class="hero-accent">باحترافية وسرعة</span></h1>
+    <p class="hero-sub">
+      {% trans "منصة ShieldHub تُمكّن الشركات والمؤسسات من إدارة أصولها الرقمية المصرح بفحصها، وتشغيل فحوصات Nmap وNikto من المتصفح دون تثبيت أي أدوات، وحساب Security Score وفق مبادئ CIA، والحصول على توصيات علاجية ذكية وتقارير PDF عربية وإنجليزية." %}
+    </p>
+    <div class="d-flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg"><i class="bi bi-rocket-takeoff"></i> {% trans "ابدأ الآن مجاناً" %}</a>
+      <a href="#contact" class="btn btn-secondary btn-lg"><i class="bi bi-calendar-check"></i> {% trans "اطلب عرضاً توضيحياً" %}</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg"><i class="bi bi-box-arrow-in-left"></i> {% trans "تسجيل الدخول" %}</a>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="sec">
+  <div class="pub-container">
+    <div class="sec-title">
+      <h2>{% trans "مميزات وخدمات ShieldHub" %}</h2>
+      <p class="text-muted">{% trans "كل ما تحتاجه لتقييم أمان أصولك الرقمية في منصة مركزية واحدة" %}</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3 class="mb-1"><i class="bi bi-radar text-teal"></i> {% trans "فحص حقيقي بـ Nmap وNikto" %}</h3>
+        <p class="text-sm text-muted">{% trans "ثلاثة مستويات فحص (سريع / قياسي / شامل) تعمل على خادم المنصة دون تثبيت أي برامج على جهاز المستخدم." %}</p>
+      </div>
+      <div class="card">
+        <h3 class="mb-1"><i class="bi bi-speedometer2 text-teal"></i> {% trans "مقياس Security Score دقيق" %}</h3>
+        <p class="text-sm text-muted">{% trans "معادلة أكاديمية شفافة تربط خطورة الثغرة بمبادئ السرية والنزاهة والتوافر (CIA) مع مقارنة تاريخية." %}</p>
+      </div>
+      <div class="card">
+        <h3 class="mb-1"><i class="bi bi-robot text-teal"></i> {% trans "توصيات ذكية + بديل محلي" %}</h3>
+        <p class="text-sm text-muted">{% trans "دمج Google Gemini API لتوليد توصيات علاجية مرتبة بالأولوية، مع محرك Offline Fallback تلقائي عند انقطاع الخدمة." %}</p>
+      </div>
+      <div class="card">
+        <h3 class="mb-1"><i class="bi bi-buildings text-teal"></i> {% trans "عزل كامل للمؤسسات" %}</h3>
+        <p class="text-sm text-muted">{% trans "بنية Multi-Tenancy تعزل بيانات وأصول وتقارير كل مؤسسة بالكامل مع صلاحيات دقيقة وسجل تدقيق شامل." %}</p>
+      </div>
+      <div class="card">
+        <h3 class="mb-1"><i class="bi bi-shield-lock text-teal"></i> {% trans "إثبات الملكية وحماية SSRF" %}</h3>
+        <p class="text-sm text-muted">{% trans "لا يُسمح بالفحص إلا بعد إثبات ملكية الأصل، مع حظر تلقائي لفحص العناوين الداخلية والسحابية المحمية." %}</p>
+      </div>
+      <div class="card">
+        <h3 class="mb-1"><i class="bi bi-file-earmark-pdf text-teal"></i> {% trans "تقارير PDF وJSON ومشاركة آمنة" %}</h3>
+        <p class="text-sm text-muted">{% trans "تقارير احترافية بالعربية (RTL) والإنجليزية (LTR) مع روابط مشاركة مؤقتة ومشفرة للإدارة والمدققين." %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="sec">
+  <div class="pub-container">
+    <div class="sec-title">
+      <h2>{% trans "كيف تعمل المنصة في 4 خطوات؟" %}</h2>
+    </div>
+    <div class="grid-4">
+      <div class="card text-center"><span class="badge badge-teal mb-1">1</span><h4>{% trans "أضف أصولك وأثبت الملكية" %}</h4><p class="text-xs text-muted mt-1">{% trans "سجّل النطاق أو عنوان IP العام وتحقق من ملكيته." %}</p></div>
+      <div class="card text-center"><span class="badge badge-teal mb-1">2</span><h4>{% trans "شغّل الفحص الأمني" %}</h4><p class="text-xs text-muted mt-1">{% trans "اختر المستوى المناسب وتابع المراحل الحية." %}</p></div>
+      <div class="card text-center"><span class="badge badge-teal mb-1">3</span><h4>{% trans "راجع الدرجة والتوصيات" %}</h4><p class="text-xs text-muted mt-1">{% trans "اطلع على Security Score والخطوات العلاجية." %}</p></div>
+      <div class="card text-center"><span class="badge badge-teal mb-1">4</span><h4>{% trans "صدّر وشارك التقرير" %}</h4><p class="text-xs text-muted mt-1">{% trans "حمّل تقرير PDF عربي/إنجليزي أو JSON فوراً." %}</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens" class="sec">
+  <div class="pub-container">
+    <div class="sec-title">
+      <h2>{% trans "لقطات حقيقية من واجهات ShieldHub" %}</h2>
+      <p class="text-muted">{% trans "تصميم عصري متجاوب للكمبيوتر والجوال بدعم كامل للعربية والإنجليزية" %}</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><img src="{% static 'img/showcase/dashboard.png' %}" alt="Dashboard" class="shot-img mb-2"><div class="fw-bold text-center text-sm">{% trans "لوحة التحكم والرسوم البيانية الحية" %}</div></div>
+      <div class="card"><img src="{% static 'img/showcase/scanner.png' %}" alt="Scanner" class="shot-img mb-2"><div class="fw-bold text-center text-sm">{% trans "مراحل الفحص ومؤشر درجة الأمان" %}</div></div>
+      <div class="card"><img src="{% static 'img/showcase/reports.png' %}" alt="Reports" class="shot-img mb-2"><div class="fw-bold text-center text-sm">{% trans "التقارير الأمنية والمشاركة الآمنة" %}</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="plans" class="sec">
+  <div class="pub-container">
+    <div class="sec-title">
+      <h2>{% trans "الباقات والاشتراكات" %}</h2>
+      <p class="text-muted">{% trans "باقات مرنة قابلة للتخصيص — تُعتمد الأسعار التجارية النهائية عند الإطلاق الرسمي" %}</p>
+    </div>
+    <div class="grid-4">
+      {% for plan in plans %}
+      <div class="card" {% if plan.is_featured %}style="border-color:#00C8D7;"{% endif %}>
+        <div class="d-flex justify-between align-center mb-1">
+          <h3>{{ plan.name_ar|default:plan.name }}</h3>
+          {% if plan.is_featured %}<span class="badge badge-teal">{% trans "الأكثر طلباً" %}</span>{% endif %}
+        </div>
+        <div class="text-sm text-teal fw-bold mb-2">
+          {% if plan.price_monthly == 0 %}{% trans "مجانية / تجريبية" %}{% else %}{% trans "تُحدد عند الإطلاق التجاري" %}{% endif %}
+        </div>
+        <ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.86rem;color:#CBD5E1;display:flex;flex-direction:column;gap:.45rem;">
+          <li><i class="bi bi-check2 text-teal"></i> {% trans "الأصول:" %} {% if plan.max_assets == -1 %}{% trans "غير محدود" %}{% else %}{{ plan.max_assets }}{% endif %}</li>
+          <li><i class="bi bi-check2 text-teal"></i> {% trans "الفحوصات شهرياً:" %} {% if plan.max_scans_monthly == -1 %}{% trans "غير محدود" %}{% else %}{{ plan.max_scans_monthly }}{% endif %}</li>
+          <li><i class="bi bi-check2 text-teal"></i> {% trans "المستخدمون:" %} {% if plan.max_users == -1 %}{% trans "غير محدود" %}{% else %}{{ plan.max_users }}{% endif %}</li>
+          <li><i class="bi bi-check2 text-teal"></i> {% trans "عمق الفحص:" %} {{ plan.get_scan_depth_allowed_display }}</li>
+        </ul>
+        <a href="#contact" class="btn {% if plan.is_featured %}btn-primary{% else %}btn-secondary{% endif %} w-100 btn-sm">{% trans "اطلب هذه الباقة" %}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="sec">
+  <div class="pub-container" style="max-width:860px;">
+    <div class="sec-title"><h2>{% trans "الأسئلة الشائعة" %}</h2></div>
+    <details class="faq-item" open>
+      <summary>{% trans "هل أحتاج لتثبيت Nmap أو Nikto على جهازي أو هاتفي؟" %}</summary>
+      <p>{% trans "لا نهائياً؛ جميع أدوات الفحص ومعالجة النتائج وتوليد التقارير تعمل على خادم ShieldHub السحابي، وتحتاج فقط إلى متصفح ويب." %}</p>
+    </details>
+    <details class="faq-item">
+      <summary>{% trans "هل يمكن لأي شركة أخرى رؤية نتائج فحوصاتي أو أصولي؟" %}</summary>
+      <p>{% trans "لا؛ تعتمد المنصة على عزل كامل للمؤسسات (Multi-Tenancy) مفروض على مستوى قاعدة البيانات والواجهات وواجهات API." %}</p>
+    </details>
+    <details class="faq-item">
+      <summary>{% trans "هل يُسمح بفحص أي موقع على الإنترنت؟" %}</summary>
+      <p>{% trans "لا؛ تشترط ShieldHub إثبات ملكية الأصل أو التفويض الصريح قبل السماح بالفحص، وتحظر تلقائياً فحص الشبكات الداخلية." %}</p>
+    </details>
+  </div>
+</section>
+
+<section id="contact" class="sec">
+  <div class="pub-container" style="max-width:760px;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-envelope-paper text-teal"></i> {% trans "طلب تجربة / عرض سعر / تواصل تجاري" %}</span>
+      </div>
+      <form method="post" action="{% url 'demo_request' %}">
+        {% csrf_token %}
+        <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+          <div class="form-group">
+            <label class="form-label">{% trans "الاسم الكامل" %} *</label>
+            <input type="text" name="full_name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{% trans "البريد الإلكتروني" %} *</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{% trans "اسم المؤسسة" %}</label>
+            <input type="text" name="organization_name" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">{% trans "رقم الهاتف (اختياري)" %}</label>
+            <input type="text" name="phone" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{% trans "نوع الطلب" %}</label>
+          <select name="request_type" class="form-control">
+            {% for val, lbl in request_types %}
+            <option value="{{ val }}">{{ lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{% trans "تفاصيل الطلب أو الاستفسار" %}</label>
+          <textarea name="message" class="form-control" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-send"></i> {% trans "إرسال الطلب" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="pub-footer">
+  <div class="pub-container d-flex justify-between align-center" style="flex-wrap:wrap;gap:1rem;">
+    <div>
+      <img src="{% static 'img/logo.svg' %}" alt="ShieldHub" style="height:30px;">
+      <div class="text-xs text-muted mt-1">© 2026 ShieldHub — {% trans "منصة تقييم الأمن السيبراني وإدارة الثغرات" %}</div>
+    </div>
+    <div class="d-flex gap-2" style="flex-wrap:wrap;font-size:.82rem;">
+      <a href="/legal/terms/">{% trans "شروط الاستخدام" %}</a>
+      <a href="/legal/privacy/">{% trans "سياسة الخصوصية" %}</a>
+      <a href="/legal/acceptable-use/">{% trans "سياسة الاستخدام المقبول" %}</a>
+      <a href="/legal/subscriptions/">{% trans "سياسة الاشتراكات والدعم" %}</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

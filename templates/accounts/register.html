@@ -77,6 +77,18 @@ function toggleRegPwd(id, btn) {
   <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
   {% endif %}
 
+  <div class="form-group">
+    <label class="d-flex align-center gap-1 text-xs text-muted" style="cursor:pointer;">
+      <input type="checkbox" name="accept_terms" required>
+      <span>
+        {% trans "أوافق على" %}
+        <a href="/legal/terms/" target="_blank">{% trans "شروط الاستخدام" %}</a>
+        {% trans "و" %}
+        <a href="/legal/privacy/" target="_blank">{% trans "سياسة الخصوصية" %}</a>
+      </span>
+    </label>
+  </div>
+
   <button type="submit" class="btn btn-primary w-100 btn-lg">
     <i class="bi bi-shield-plus"></i> {% trans "إنشاء الحساب والمنشأة" %}
   </button>

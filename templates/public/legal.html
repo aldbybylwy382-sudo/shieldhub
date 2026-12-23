@@ -1,0 +1,35 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ doc.title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'css/shieldhub.css' %}">
+</head>
+<body>
+<div style="max-width:860px;margin:2rem auto;padding:0 1.25rem;">
+  <div class="d-flex justify-between align-center mb-3">
+    <a href="/"><img src="{% static 'img/logo.svg' %}" alt="ShieldHub" style="height:34px;"></a>
+    <a href="/" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-right"></i> {% trans "العودة للرئيسية" %}</a>
+  </div>
+  <div class="card">
+    <h1 class="mb-1">{{ doc.title }}</h1>
+    <p class="text-muted text-sm mb-3">{{ doc.subtitle }}</p>
+    {% for heading, body in doc.sections %}
+    <div class="mb-3">
+      <h3 class="text-teal mb-1">{{ heading }}</h3>
+      <p style="line-height:1.85;color:#CBD5E1;">{{ body }}</p>
+    </div>
+    {% endfor %}
+    <div class="alert alert-info mt-3">
+      <i class="bi bi-info-circle"></i>
+      <span>{% trans "ملاحظة: هذه النصوص نموذجية جاهزة للمراجعة القانونية النهائية قبل بدء استقبال العملاء المدفوعين." %}</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

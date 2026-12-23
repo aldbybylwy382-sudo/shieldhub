@@ -91,6 +91,11 @@
       {% endif %}
       {% endif %}
 
+      <a href="{% url 'support_tickets' %}" class="nav-item {% block nav_support %}{% endblock %}">
+        <i class="bi bi-life-preserver"></i>
+        <span>{% trans "الدعم الفني" %}</span>
+      </a>
+
       <a href="{% url 'accounts:profile' %}" class="nav-item {% block nav_profile %}{% endblock %}">
         <i class="bi bi-person-circle"></i>
         <span>{% trans "حسابي" %}</span>

@@ -69,9 +69,11 @@ class Plan(models.Model):
 class Subscription(models.Model):
     class Status(models.TextChoices):
         ACTIVE = 'active', _('Active')
+        TRIAL = 'trial', _('Trial')
+        PENDING = 'pending', _('Pending')
         EXPIRED = 'expired', _('Expired')
         SUSPENDED = 'suspended', _('Suspended')
-        TRIAL = 'trial', _('Trial')
+        CANCELLED = 'cancelled', _('Cancelled')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
@@ -148,3 +150,122 @@ class Subscription(models.Model):
             )
             self.scans_used_this_month = 0
             self.usage_reset_date = today
+
+
+class Invoice(models.Model):
+    """Commercial invoice record ready for future payment gateway or manual bank transfer."""
+    class Status(models.TextChoices):
+        PENDING = 'pending', _('قيد الانتظار')
+        PAID = 'paid', _('مدفوعة')
+        FAILED = 'failed', _('فشلت')
+        REFUNDED = 'refunded', _('مستردة')
+        CANCELLED = 'cancelled', _('ملغاة')
+
+    class PaymentMethod(models.TextChoices):
+        MANUAL_BANK = 'manual_bank', _('تحويل بنكي يدوي')
+        GATEWAY = 'gateway', _('بوابة دفع إلكتروني (مستقبلاً)')
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice_number = models.CharField(max_length=32, unique=True)
+    organization = models.ForeignKey(
+        'organizations.Organization', on_delete=models.CASCADE, related_name='invoices'
+    )
+    plan = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name='invoices')
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    currency = models.CharField(max_length=6, default='USD')
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    payment_method = models.CharField(max_length=20, choices=PaymentMethod.choices, default=PaymentMethod.MANUAL_BANK)
+    issued_at = models.DateTimeField(default=timezone.now)
+    due_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-issued_at']
+
+    def __str__(self):
+        return f"{self.invoice_number} — {self.organization.name}"
+
+
+class PaymentTransaction(models.Model):
+    """Server-verified payment transaction log (never stores card PAN/CVV)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name='transactions')
+    provider = models.CharField(max_length=50, default='manual')
+    external_reference = models.CharField(max_length=128, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    currency = models.CharField(max_length=6, default='USD')
+    status = models.CharField(max_length=20, default='pending')
+    webhook_verified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class DemoRequest(models.Model):
+    """Public visitor Demo / Enterprise Quote / Commercial Contact requests."""
+    class RequestType(models.TextChoices):
+        DEMO = 'demo', _('طلب تجربة المنصة')
+        QUOTE = 'quote', _('طلب عرض سعر')
+        ENTERPRISE = 'enterprise', _('طلب باقة مؤسسات')
+        INQUIRY = 'inquiry', _('استفسار عام')
+
+    class Status(models.TextChoices):
+        NEW = 'new', _('جديد')
+        CONTACTED = 'contacted', _('تم التواصل')
+        APPROVED = 'approved', _('معتمد')
+        CLOSED = 'closed', _('مغلق')
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    full_name = models.CharField(max_length=120)
+    email = models.EmailField()
+    organization_name = models.CharField(max_length=150, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    request_type = models.CharField(max_length=20, choices=RequestType.choices, default=RequestType.DEMO)
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.full_name} ({self.get_request_type_display()})"
+
+
+class SupportTicket(models.Model):
+    """In-app Technical Support Ticket system for authenticated users & Platform Admin."""
+    class Category(models.TextChoices):
+        TECHNICAL = 'technical', _('مشكلة تقنية')
+        SCAN = 'scan', _('استفسار حول الفحص')
+        BILLING = 'billing', _('الاشتراك والباقات')
+        ACCOUNT = 'account', _('الحساب والصلاحيات')
+        OTHER = 'other', _('أخرى')
+
+    class Status(models.TextChoices):
+        OPEN = 'open', _('مفتوحة')
+        IN_PROGRESS = 'in_progress', _('قيد المعالجة')
+        RESOLVED = 'resolved', _('تم الحل')
+        CLOSED = 'closed', _('مغلقة')
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        'organizations.Organization', on_delete=models.CASCADE, related_name='support_tickets', null=True, blank=True
+    )
+    created_by = models.ForeignKey(
+        'accounts.User', on_delete=models.CASCADE, related_name='support_tickets'
+    )
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.TECHNICAL)
+    subject = models.CharField(max_length=180)
+    description = models.TextField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
+    admin_reply = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"#{str(self.id)[:8]} — {self.subject}"

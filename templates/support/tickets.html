@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "الدعم الفني" %}{% endblock %}
+{% block page_title %}{% trans "مركز الدعم الفني والطلبات" %}{% endblock %}
+{% block nav_support %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-life-preserver text-teal"></i> {% trans "فتح تذكرة دعم فني جديدة" %}</span>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;">
+      <div class="form-group">
+        <label class="form-label">{% trans "عنوان التذكرة" %}</label>
+        <input type="text" name="subject" class="form-control" required placeholder="{% trans 'مثال: استفسار حول توثيق نطاق جديد' %}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">{% trans "نوع المشكلة" %}</label>
+        <select name="category" class="form-control">
+          {% for val, lbl in categories %}
+          <option value="{{ val }}">{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">{% trans "وصف المشكلة أو الطلب" %}</label>
+      <textarea name="description" class="form-control" rows="3" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> {% trans "إرسال التذكرة" %}</button>
+  </form>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-ticket-detailed"></i> {% trans "سجل تذاكر الدعم الفني" %}</span>
+  </div>
+  {% if tickets %}
+  <div class="table-wrapper">
+    <table class="table-responsive-cards">
+      <thead>
+        <tr>
+          <th>{% trans "الرقم" %}</th>
+          <th>{% trans "العنوان والوصف" %}</th>
+          <th>{% trans "النوع" %}</th>
+          <th>{% trans "الحالة" %}</th>
+          <th>{% trans "رد الإدارة" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td data-label="{% trans 'الرقم' %}"><code>#{{ t.id|stringformat:"s"|slice:":8" }}</code></td>
+          <td data-label="{% trans 'العنوان' %}">
+            <div class="fw-bold">{{ t.subject }}</div>
+            <div class="text-xs text-muted">{{ t.description|truncatechars:120 }}</div>
+          </td>
+          <td data-label="{% trans 'النوع' %}"><span class="badge badge-info">{{ t.get_category_display }}</span></td>
+          <td data-label="{% trans 'الحالة' %}"><span class="badge badge-teal">{{ t.get_status_display }}</span></td>
+          <td data-label="{% trans 'رد الإدارة' %}">
+            {% if t.admin_reply %}<div class="text-sm">{{ t.admin_reply }}</div>{% else %}<span class="text-xs text-muted">—</span>{% endif %}
+            {% if user.is_platform_admin %}
+            <form method="post" class="mt-1 d-flex gap-1" style="flex-wrap:wrap;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reply">
+              <input type="hidden" name="ticket_id" value="{{ t.pk }}">
+              <input type="text" name="admin_reply" value="{{ t.admin_reply }}" class="form-control" style="max-width:220px;padding:.35rem .6rem;" placeholder="{% trans 'اكتب رد الإدارة...' %}">
+              <select name="status" class="form-control" style="max-width:130px;padding:.35rem .5rem;">
+                {% for val, lbl in statuses %}
+                <option value="{{ val }}" {% if t.status == val %}selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">{% trans "حفظ" %}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:1.5rem;"><p class="text-muted text-sm">{% trans "لا توجد تذاكر دعم فني حتى الآن." %}</p></div>
+  {% endif %}
+</div>
+
+{% if user.is_platform_admin and demo_requests %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-briefcase text-teal"></i> {% trans "طلبات التجربة والتواصل التجاري الواردة من الصفحة الرئيسية" %}</span>
+  </div>
+  <div class="table-wrapper">
+    <table class="table-responsive-cards">
+      <thead>
+        <tr>
+          <th>{% trans "الاسم" %}</th>
+          <th>{% trans "البريد / الهاتف" %}</th>
+          <th>{% trans "المؤسسة" %}</th>
+          <th>{% trans "نوع الطلب" %}</th>
+          <th>{% trans "الرسالة" %}</th>
+          <th>{% trans "التاريخ" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dr in demo_requests %}
+        <tr>
+          <td data-label="{% trans 'الاسم' %}" class="fw-bold">{{ dr.full_name }}</td>
+          <td data-label="{% trans 'البريد' %}">{{ dr.email }}{% if dr.phone %}<div class="text-xs text-muted">{{ dr.phone }}</div>{% endif %}</td>
+          <td data-label="{% trans 'المؤسسة' %}">{{ dr.organization_name|default:"—" }}</td>
+          <td data-label="{% trans 'النوع' %}"><span class="badge badge-teal">{{ dr.get_request_type_display }}</span></td>
+          <td data-label="{% trans 'الرسالة' %}" class="text-xs">{{ dr.message|truncatechars:100|default:"—" }}</td>
+          <td data-label="{% trans 'التاريخ' %}" class="text-xs text-muted num">{{ dr.created_at|date:"Y/m/d H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
