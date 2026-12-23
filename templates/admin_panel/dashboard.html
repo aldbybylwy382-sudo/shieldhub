@@ -10,7 +10,21 @@
   <div class="stat-card"><div class="stat-icon"><i class="bi bi-buildings"></i></div><div><div class="stat-value">{{ total_orgs }}</div><div class="stat-label">{% trans "الشركات المسجلة" %}</div></div></div>
   <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">{{ total_users }}</div><div class="stat-label">{% trans "المستخدمون" %}</div></div></div>
   <div class="stat-card"><div class="stat-icon"><i class="bi bi-hdd-network"></i></div><div><div class="stat-value">{{ total_assets }}</div><div class="stat-label">{% trans "الأصول النشطة" %}</div></div></div>
-  <div class="stat-card"><div class="stat-icon"><i class="bi bi-radar"></i></div><div><div class="stat-value">{{ total_scans }}</div><div class="stat-label">{% trans "إجمالي الفحوصات" %}</div></div></div>
+  <div class="stat-card"><div class="stat-icon"><i class="bi bi-radar"></i></div><div><div class="stat-value">{{ total_scans }}</div><div class="stat-label">{% trans "إجمالي الفحوصات" %} ({{ failed_scans_count }} {% trans "فاشل" %})</div></div></div>
+</div>
+
+<!-- Commercial & Financial KPIs (Real DB Data) -->
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-graph-up-arrow text-teal"></i> {% trans "المؤشرات التجارية والاشتراكات والدعم (من قاعدة البيانات)" %}</span>
+    <a href="{% url 'support_tickets' %}" class="btn btn-secondary btn-sm"><i class="bi bi-life-preserver"></i> {% trans "التذاكر وطلبات التجربة" %}</a>
+  </div>
+  <div class="stats-grid" style="margin-bottom:0;">
+    <div class="stat-card"><div class="stat-icon"><i class="bi bi-check-circle"></i></div><div><div class="stat-value num">{{ active_subs }}</div><div class="stat-label">{% trans "اشتراكات نشطة" %} ({{ trial_subs }} {% trans "تجريبي" %})</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="color:var(--color-high);"><i class="bi bi-clock-history"></i></div><div><div class="stat-value num">{{ expired_subs }}</div><div class="stat-label">{% trans "اشتراكات منتهية / موقوفة" %}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="color:var(--color-low);"><i class="bi bi-cash-coin"></i></div><div><div class="stat-value num">${{ paid_revenue|floatformat:2 }}</div><div class="stat-label">{% trans "الفواتير المدفوعة المسجلة" %}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="color:#38BDF8;"><i class="bi bi-envelope-paper"></i></div><div><div class="stat-value num">{{ new_leads_count }} / {{ open_tickets_count }}</div><div class="stat-label">{% trans "طلبات تجربة جديدة / تذاكر دعم مفتوحة" %}</div></div></div>
+  </div>
 </div>
 
 <!-- AI & System Health -->

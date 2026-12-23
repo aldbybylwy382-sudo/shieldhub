@@ -121,6 +121,17 @@ def admin_dashboard_view(request):
     ).select_related('organization')[:10]
     recent_scans = ScanJob.objects.select_related('asset', 'organization').order_by('-created_at')[:10]
 
+    from django.db.models import Sum
+    from apps.subscriptions.models import DemoRequest, Invoice, SupportTicket
+
+    active_subs = Subscription.objects.filter(is_active=True, status=Subscription.Status.ACTIVE).count()
+    trial_subs = Subscription.objects.filter(is_active=True, status=Subscription.Status.TRIAL).count()
+    expired_subs = Subscription.objects.filter(status__in=[Subscription.Status.EXPIRED, Subscription.Status.SUSPENDED, Subscription.Status.CANCELLED]).count()
+    paid_revenue = Invoice.objects.filter(status=Invoice.Status.PAID).aggregate(total=Sum('amount'))['total'] or 0
+    new_leads_count = DemoRequest.objects.filter(status=DemoRequest.Status.NEW).count()
+    open_tickets_count = SupportTicket.objects.filter(status__in=[SupportTicket.Status.OPEN, SupportTicket.Status.IN_PROGRESS]).count()
+    failed_scans_count = ScanJob.objects.filter(status='failed').count()
+
     return render(request, 'admin_panel/dashboard.html', {
         'ai_status': ai_status,
         'nmap_ready': nmap_ready,
@@ -129,6 +140,13 @@ def admin_dashboard_view(request):
         'total_users': User.objects.count(),
         'total_assets': Asset.objects.filter(is_active=True).count(),
         'total_scans': ScanJob.objects.count(),
+        'active_subs': active_subs,
+        'trial_subs': trial_subs,
+        'expired_subs': expired_subs,
+        'paid_revenue': paid_revenue,
+        'new_leads_count': new_leads_count,
+        'open_tickets_count': open_tickets_count,
+        'failed_scans_count': failed_scans_count,
         'orgs': orgs,
         'pending_assets': pending_assets,
         'recent_scans': recent_scans,
