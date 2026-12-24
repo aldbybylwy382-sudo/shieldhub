@@ -15,6 +15,7 @@ ALLOWED_HOSTS = [
     '.onrender.com',
     '.hf.space',
     '.railway.app',
+    '.pythonanywhere.com',
     '.trycloudflare.com',
 ]
 render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
@@ -25,6 +26,7 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
     'https://*.hf.space',
     'https://*.railway.app',
+    'https://*.pythonanywhere.com',
     'https://*.trycloudflare.com',
 ]
 if render_host:
