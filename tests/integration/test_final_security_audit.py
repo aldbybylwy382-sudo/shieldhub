@@ -168,3 +168,6 @@ class FinalSecurityAuditTests(TestCase):
             self.assertEqual(r.status_code, 302)
         blocked = Client().get('/demo/enter/')
         self.assertEqual(blocked.status_code, 429)
+
+    def tearDown(self):
+        cache.clear()

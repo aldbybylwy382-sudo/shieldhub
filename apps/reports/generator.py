@@ -72,19 +72,36 @@ def _register_unicode_fonts() -> tuple[str, str]:
     return 'Helvetica', 'Helvetica-Bold'
 
 
-def shape_text(text: str, is_arabic: bool = False) -> str:
-    """Apply Arabic reshaping + BiDi ordering if libraries are installed."""
+def shape_text(text: str, is_arabic: bool = False, max_chars: int = 76) -> str:
+    """
+    Apply Arabic reshaping + BiDi ordering safely line-by-line BEFORE ReportLab wraps
+    the paragraph, preventing reversed top-to-bottom line ordering on multi-line Arabic text.
+    """
     if not text:
         return ''
+    import textwrap
+    from xml.sax.saxutils import escape as xml_escape
+
+    raw = str(text)
     if not is_arabic:
-        return text
+        return xml_escape(raw).replace('\n', '<br/>')
     try:
         import arabic_reshaper
         from bidi.algorithm import get_display
-        reshaped = arabic_reshaper.reshape(str(text))
-        return get_display(reshaped)
+
+        shaped_lines = []
+        for para_line in raw.splitlines():
+            para_line = para_line.strip()
+            if not para_line:
+                shaped_lines.append('')
+                continue
+            wrapped = textwrap.wrap(para_line, width=max_chars, break_long_words=False, break_on_hyphens=False) or [para_line]
+            for seg in wrapped:
+                shaped = get_display(arabic_reshaper.reshape(seg))
+                shaped_lines.append(xml_escape(shaped))
+        return '<br/>'.join(shaped_lines)
     except ImportError:
-        return str(text)
+        return xml_escape(raw).replace('\n', '<br/>')
 
 
 class ShieldHubReportGenerator:
