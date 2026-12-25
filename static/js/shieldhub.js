@@ -157,16 +157,24 @@ const ShieldHub = {
     if (!sidebar) return;
 
     const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-    if (isCollapsed) {
+    if (isCollapsed && window.innerWidth > 768) {
       sidebar.classList.add('collapsed');
       content?.classList.add('sidebar-collapsed');
     }
 
+    const closeMobileSidebar = () => {
+      sidebar.classList.remove('mobile-open');
+      overlay?.classList.remove('visible');
+      document.body.style.overflow = '';
+    };
+
     toggle?.addEventListener('click', () => {
       const isMobile = window.innerWidth <= 768;
       if (isMobile) {
-        sidebar.classList.toggle('mobile-open');
-        overlay?.classList.toggle('visible');
+        const opening = !sidebar.classList.contains('mobile-open');
+        sidebar.classList.toggle('mobile-open', opening);
+        overlay?.classList.toggle('visible', opening);
+        document.body.style.overflow = opening ? 'hidden' : '';
       } else {
         sidebar.classList.toggle('collapsed');
         content?.classList.toggle('sidebar-collapsed');
@@ -174,9 +182,14 @@ const ShieldHub = {
       }
     });
 
-    overlay?.addEventListener('click', () => {
-      sidebar.classList.remove('mobile-open');
-      overlay.classList.remove('visible');
+    overlay?.addEventListener('click', closeMobileSidebar);
+    sidebar.querySelectorAll('.nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) closeMobileSidebar();
+      });
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) closeMobileSidebar();
     });
   },
 
