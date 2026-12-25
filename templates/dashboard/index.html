@@ -99,7 +99,7 @@
       <span class="card-title"><i class="bi bi-pie-chart-fill"></i> {% trans "توزيع الثغرات حسب الخطورة" %}</span>
     </div>
     <div class="chart-box">
-      <canvas id="vulnSeverityChart" data-counts='{{ vuln_counts_json|safe }}'></canvas>
+      <canvas id="vulnSeverityChart" data-counts='{{ vuln_counts_json }}'></canvas>
       <div class="chart-center" style="padding-bottom:2.2rem;"><span class="chart-total">0</span><span class="chart-sub">{% trans "ثغرات مفتوحة" %}</span></div>
     </div>
   </div>
@@ -109,7 +109,7 @@
       <span class="card-title"><i class="bi bi-shield-lock-fill"></i> {% trans "تأثير الثغرات على مبادئ CIA" %}</span>
     </div>
     <div class="chart-box">
-      <canvas id="ciaChart" data-cia='{{ cia_counts_json|safe }}'></canvas>
+      <canvas id="ciaChart" data-cia='{{ cia_counts_json }}'></canvas>
     </div>
   </div>
 
@@ -118,7 +118,7 @@
       <span class="card-title"><i class="bi bi-graph-up"></i> {% trans "تطور درجة الأمان" %}</span>
     </div>
     <div class="chart-box">
-      <canvas id="scoreTrendChart" data-labels='{{ trend_labels_json|safe }}' data-scores='{{ trend_scores_json|safe }}'></canvas>
+      <canvas id="scoreTrendChart" data-labels='{{ trend_labels_json }}' data-scores='{{ trend_scores_json }}'></canvas>
     </div>
   </div>
 </div>
@@ -131,7 +131,7 @@
       <a href="{% url 'assets:list' %}" class="btn btn-secondary btn-sm">{% trans "الأصول" %}</a>
     </div>
     <div class="chart-box">
-      <canvas id="topAssetsChart" data-assets='{{ top_assets_json|safe }}'></canvas>
+      <canvas id="topAssetsChart" data-assets='{{ top_assets_json }}'></canvas>
     </div>
   </div>
 
@@ -141,7 +141,7 @@
       <a href="{% url 'scanner:job_list' %}" class="btn btn-secondary btn-sm">{% trans "الفحوصات" %}</a>
     </div>
     <div class="chart-box">
-      <canvas id="scansActivityChart" data-activity='{{ scans_activity_json|safe }}'></canvas>
+      <canvas id="scansActivityChart" data-activity='{{ scans_activity_json }}'></canvas>
     </div>
   </div>
 </div>

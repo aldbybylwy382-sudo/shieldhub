@@ -29,11 +29,14 @@ def org_detail_view(request):
         action_type = request.POST.get('action_type', 'update_org')
 
         if action_type == 'update_org':
+            from apps.accounts.demo_views import is_demo_org
             org.name = request.POST.get('name', org.name).strip()
             org.industry = request.POST.get('industry', org.industry)
             org.website = request.POST.get('website', '').strip()
             org.country = request.POST.get('country', '').strip()
-            org.contact_email = request.POST.get('contact_email', '').strip()
+            # Never allow Guest Demo sessions to strip their @demo.shieldhub.local isolation marker
+            if not (request.session.get('is_guest_demo') or is_demo_org(org)):
+                org.contact_email = request.POST.get('contact_email', '').strip()
             org.save()
             log_action(
                 user=request.user,

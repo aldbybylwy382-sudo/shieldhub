@@ -4,10 +4,31 @@ Runs 24/7 over HTTPS without requiring a local PC, Redis, or paid database.
 Uses PostgreSQL automatically if DATABASE_URL is set, otherwise SQLite WAL.
 """
 import os
+import secrets
+from pathlib import Path
 from .base import *
 
-DEBUG = config('DEBUG', default=False, cast=bool)
-SECRET_KEY = config('SECRET_KEY', default='change-me-in-render-env-auto-generated')
+DEBUG = False
+
+
+def _load_or_create_secret_key() -> str:
+    env_key = os.environ.get('SECRET_KEY', '').strip()
+    if env_key and not env_key.startswith('django-insecure') and len(env_key) >= 32:
+        return env_key
+    key_file = BASE_DIR / '.cloud_secret_key'
+    if key_file.exists():
+        stored = key_file.read_text(encoding='utf-8').strip()
+        if len(stored) >= 32:
+            return stored
+    generated = secrets.token_urlsafe(48)
+    try:
+        key_file.write_text(generated, encoding='utf-8')
+    except OSError:
+        pass
+    return generated
+
+
+SECRET_KEY = _load_or_create_secret_key()
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -33,9 +54,13 @@ if render_host:
     CSRF_TRUSTED_ORIGINS.append(f'https://{render_host}')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = 'DENY'
 
 # Database: use PostgreSQL via DATABASE_URL if provided, else SQLite WAL

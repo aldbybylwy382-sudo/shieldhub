@@ -136,13 +136,13 @@
   <div class="card">
     <div class="card-header"><span class="card-title"><i class="bi bi-pie-chart-fill"></i> {% trans "توزيع الثغرات حسب الخطورة" %}</span></div>
     <div class="chart-box">
-      <canvas id="vulnSeverityChart" data-counts='{{ sev_counts_json|safe }}'></canvas>
+      <canvas id="vulnSeverityChart" data-counts='{{ sev_counts_json }}'></canvas>
       <div class="chart-center" style="padding-bottom:2.2rem;"><span class="chart-total">0</span><span class="chart-sub">{% trans "ثغرات مكتشفة" %}</span></div>
     </div>
   </div>
   <div class="card">
     <div class="card-header"><span class="card-title"><i class="bi bi-shield-lock-fill"></i> {% trans "تأثير الثغرات على مبادئ CIA" %}</span></div>
-    <div class="chart-box"><canvas id="ciaChart" data-cia='{{ cia_counts_json|safe }}'></canvas></div>
+    <div class="chart-box"><canvas id="ciaChart" data-cia='{{ cia_counts_json }}'></canvas></div>
   </div>
 </div>
 {% endif %}

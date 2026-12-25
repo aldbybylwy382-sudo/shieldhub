@@ -8,6 +8,8 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -15,6 +17,8 @@ from django.views.decorators.http import require_POST
 
 
 DEMO_DOMAIN = '@demo.shieldhub.local'
+DEMO_MAX_ACTIVE_ORGS = 60
+DEMO_IP_HOURLY_LIMIT = 20
 
 
 def is_demo_org(org) -> bool:
@@ -22,13 +26,32 @@ def is_demo_org(org) -> bool:
 
 
 def cleanup_expired_demos(max_age_hours: int = 2):
-    """Delete expired temporary guest demo orgs so the database stays clean."""
+    """Delete expired temporary guest demo orgs and enforce global cap so DB stays clean."""
     from apps.organizations.models import Organization
     cutoff = timezone.now() - timedelta(hours=max_age_hours)
     Organization.objects.filter(
         contact_email__endswith=DEMO_DOMAIN,
         created_at__lt=cutoff,
     ).delete()
+    # Enforce hard ceiling on active demo orgs to prevent resource exhaustion
+    excess_ids = list(
+        Organization.objects.filter(contact_email__endswith=DEMO_DOMAIN)
+        .order_by('-created_at')
+        .values_list('id', flat=True)[DEMO_MAX_ACTIVE_ORGS:]
+    )
+    if excess_ids:
+        Organization.objects.filter(id__in=excess_ids).delete()
+
+
+def _demo_rate_limited(request) -> bool:
+    xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    ip = (xff.split(',')[0].strip() if xff else request.META.get('REMOTE_ADDR', 'unknown')) or 'unknown'
+    key = f"shieldhub_demo_rl:{ip}"
+    count = cache.get(key, 0)
+    if count >= DEMO_IP_HOURLY_LIMIT:
+        return True
+    cache.set(key, count + 1, 3600)
+    return False
 
 
 def _create_isolated_demo_sandbox(request):
@@ -176,6 +199,12 @@ def demo_enter_view(request):
     """One-click entry into isolated Guest Demo Mode without signup or password."""
     if request.user.is_authenticated and request.session.get('is_guest_demo'):
         return redirect('dashboard:index')
+    if _demo_rate_limited(request):
+        return HttpResponse(
+            'تم تجاوز الحد المسموح به لإنشاء جلسات التجربة مؤقتاً. يرجى المحاولة لاحقاً.',
+            status=429,
+            content_type='text/plain; charset=utf-8',
+        )
     if request.user.is_authenticated and not request.session.get('is_guest_demo'):
         logout(request)
     _create_isolated_demo_sandbox(request)

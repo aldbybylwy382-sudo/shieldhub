@@ -47,3 +47,5 @@ celerybeat.pid
 *.egg-info/
 dist/
 build/
+
+.cloud_secret_key

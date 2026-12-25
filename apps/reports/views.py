@@ -102,11 +102,23 @@ def report_detail_view(request, pk):
     })
 
 
+def _safe_media_path(rel_path: str):
+    if not rel_path:
+        return None
+    media_root = Path(settings.MEDIA_ROOT).resolve()
+    candidate = (media_root / rel_path).resolve()
+    try:
+        candidate.relative_to(media_root)
+    except ValueError:
+        return None
+    return candidate
+
+
 @login_required
 def report_download_view(request, pk):
     report = get_object_or_404(_get_org_reports(request.user), pk=pk)
-    abs_path = Path(settings.MEDIA_ROOT) / report.file_path
-    if abs_path.exists():
+    abs_path = _safe_media_path(report.file_path)
+    if abs_path and abs_path.exists():
         data = abs_path.read_bytes()
     else:
         gen = ShieldHubReportGenerator(report.scan_job, language=report.language)
@@ -124,7 +136,10 @@ def report_share_toggle_view(request, pk):
     report = get_object_or_404(_get_org_reports(request.user), pk=pk)
     if request.method == 'POST':
         action_val = request.POST.get('action', 'enable')
-        days = int(request.POST.get('expires_in_days', 7))
+        try:
+            days = int(request.POST.get('expires_in_days', 7))
+        except (TypeError, ValueError):
+            days = 7
         if action_val == 'revoke':
             report.is_shared = False
             messages.info(request, _('تم إيقاف رابط المشاركة'))
@@ -154,8 +169,8 @@ def shared_report_view(request, token):
     vulns = report.scan_job.vulnerabilities.exclude(severity='info')
 
     if request.GET.get('download') == '1':
-        abs_path = Path(settings.MEDIA_ROOT) / report.file_path
-        if abs_path.exists():
+        abs_path = _safe_media_path(report.file_path)
+        if abs_path and abs_path.exists():
             data = abs_path.read_bytes()
         else:
             gen = ShieldHubReportGenerator(report.scan_job, language=report.language)

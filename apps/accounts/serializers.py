@@ -19,7 +19,10 @@ class UserSerializer(serializers.ModelSerializer):
             'is_platform_admin', 'is_active', 'preferred_language',
             'phone', 'date_joined', 'last_login',
         ]
-        read_only_fields = ['id', 'organization', 'is_platform_admin', 'date_joined', 'last_login']
+        read_only_fields = [
+            'id', 'email', 'role', 'is_active',
+            'organization', 'is_platform_admin', 'date_joined', 'last_login',
+        ]
 
 
 class RegisterSerializer(serializers.Serializer):
