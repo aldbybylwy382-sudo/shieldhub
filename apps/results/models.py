@@ -116,6 +116,67 @@ class Vulnerability(models.Model):
     def score_contribution(self):
         return round(self.score_weight * self.cia_multiplier, 2)
 
+    def _build_impact_summary(self, is_arabic: bool = True) -> str:
+        text = f"{self.title} {self.title_ar} {self.description}".lower()
+        port = self.affected_port
+        if any(k in text for k in ['database', 'قاعدة بيانات', 'mysql', 'postgres', 'mongo', 'redis']) or port in (3306, 5432, 1433, 27017, 6379):
+            return (
+                "ضرر محتمل عالٍ: كشف منفذ قاعدة البيانات للإنترنت يعرّضها لهجمات التخمين الآلي لكلمات المرور أو استغلال ثغرات الإصدارات القديمة، ما قد يؤدي لتسريب بيانات المنشأة أو تعديلها أو تعطيل الخدمة."
+                if is_arabic else
+                "High impact: Exposing a database port publicly invites automated credential brute-forcing or exploitation of outdated versions, risking unauthorized data disclosure, tampering, or downtime."
+            )
+        if any(k in text for k in ['version disclosure', 'كشف إصدار', 'banner', 'server']):
+            return (
+                "ضرر معلوماتي/تمهيدي: يكشف رقم الإصدار الدقيق للبرنامج مما يسهّل على المهاجم في مرحلة جمع المعلومات (Reconnaissance) البحث عن ثغرات منشورة (CVEs) تستهدف هذه النسخة إن لم تكن محدّثة."
+                if is_arabic else
+                "Reconnaissance impact: Exposing exact software versions helps attackers match published CVEs against this release if security patches are missing."
+            )
+        if any(k in text for k in ['x-frame', 'clickjacking', 'csp', 'content-security-policy', 'hsts', 'header', 'ترويسة']):
+            return (
+                "ضرر على زوار الموقع: غياب ترويسات الحماية قد يسمح بهجمات النقر المخادع (Clickjacking) أو حقن نصوص خبيثة (XSS) لسرقة جلسات المستخدمين أو خفض مستوى التشفير."
+                if is_arabic else
+                "User-facing impact: Missing security headers can allow Clickjacking, Cross-Site Scripting (XSS) session theft, or HTTPS downgrade attacks."
+            )
+        if any(k in text for k in ['ssl', 'tls', 'cipher', 'heartbleed', 'poodle', 'شهادة']):
+            return (
+                "ضرر على سرية الاتصال: ضعف إعدادات التشفير أو انتهاء الشهادة قد يتيح التنصت على البيانات المنقولة أو اعتراض جلسات المستخدمين (Man-in-the-Middle)."
+                if is_arabic else
+                "Transport security impact: Weak TLS/SSL settings or expired certificates can allow traffic eavesdropping or Man-in-the-Middle session interception."
+            )
+        if any(k in text for k in ['telnet', 'ftp', 'unencrypted', 'غير مشفر']) or port in (21, 23):
+            return (
+                "ضرر حرج على الحسابات: البروتوكول غير المشفر ينقل أسماء المستخدمين وكلمات المرور كنص واضح عبر الشبكة، مما يتيح التقاطها والاستيلاء على الحسابات."
+                if is_arabic else
+                "Critical credential impact: Cleartext protocols transmit usernames and passwords unencrypted, enabling network capture and account takeover."
+            )
+        if any(k in text for k in ['ssh', 'rdp', 'admin', 'إدارة']) or port in (22, 3389):
+            return (
+                "ضرر على التحكم بالخادم: ترك منافذ الإدارة مكشوفة للعامة يعرّض الخادم لمحاولات دخول وتخمين مستمرة قد تنتهي بالسيطرة غير المصرح بها على النظام."
+                if is_arabic else
+                "Administrative impact: Publicly exposed management ports attract constant brute-force attempts targeting unauthorized server control."
+            )
+        impacts = []
+        if self.affects_confidentiality:
+            impacts.append("كشف بيانات ومعلومات حساسة (السرية)" if is_arabic else "sensitive data disclosure (Confidentiality)")
+        if self.affects_integrity:
+            impacts.append("تعديل غير مصرح به للمحتوى أو البيانات (السلامة)" if is_arabic else "unauthorized data tampering (Integrity)")
+        if self.affects_availability:
+            impacts.append("تعطيل أو إبطاء الموقع والخدمة (التوافر)" if is_arabic else "service disruption or downtime (Availability)")
+        joined = "، و".join(impacts) if is_arabic else ", and ".join(impacts)
+        return (
+            f"الضرر المحتمل إذا تُركت دون معالجة: قد تؤدي إلى {joined or 'جمع معلومات تقنية تساعد في هجمات لاحقة'}."
+            if is_arabic else
+            f"Potential impact if unaddressed: could lead to {joined or 'technical reconnaissance aiding further attacks'}."
+        )
+
+    @property
+    def impact_summary_ar(self):
+        return self._build_impact_summary(is_arabic=True)
+
+    @property
+    def impact_summary_en(self):
+        return self._build_impact_summary(is_arabic=False)
+
 
 class SecurityScore(models.Model):
     """Computed security score for a scan job"""

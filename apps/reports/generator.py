@@ -496,6 +496,26 @@ class ShieldHubReportGenerator:
             summary = f"Security assessment report for {self.scan_job.asset.name}."
 
         elements.append(Paragraph(self._ar(summary), self.body))
+        elements.append(Spacer(1, 0.35*cm))
+        guide_txt = (
+            "دليل قراءة التقرير: (حرج/عالٍ) يتطلب معالجة فورية لاحتمال تسريب البيانات أو اختراق الخدمة؛ "
+            "(متوسط) يُعالج قريباً لتعزيز الحماية؛ (منخفض) تحسينات وقائية وتقليل كشف المعلومات؛ "
+            "ودرجات الأمان: 85–100 ممتاز، 70–84 جيد، 50–69 تحذير، أقل من 50 خطر حرج."
+            if self.is_arabic else
+            "Report Guide: Critical/High require immediate action due to data or service risk; "
+            "Medium should be fixed soon; Low covers preventive hardening. "
+            "Score bands: 85-100 Excellent, 70-84 Good, 50-69 Warning, <50 Critical Risk."
+        )
+        gt = Table([[Paragraph(self._ar(guide_txt), ParagraphStyle(
+            'GuideBox', fontSize=8.8, textColor=NAVY, leading=14,
+            fontName=self.font_regular, alignment=TA_RIGHT if self.is_arabic else TA_LEFT
+        ))]], colWidths=[16*cm])
+        gt.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,-1), LIGHT_GRAY),
+            ('BOX', (0,0), (-1,-1), 0.6, TEAL),
+            ('PADDING', (0,0), (-1,-1), 8),
+        ]))
+        elements.append(gt)
         return elements
 
     def _build_vulnerabilities_section(self):
@@ -565,66 +585,11 @@ class ShieldHubReportGenerator:
         elements.append(t)
         return elements
 
-    def _get_attacker_impact(self, vuln) -> str:
-        """Return clear executive-level defensive explanation of what an attacker could gain if left unpatched."""
-        text = f"{vuln.title} {vuln.title_ar} {vuln.description}".lower()
-        port = vuln.affected_port
-        if any(k in text for k in ['database', 'قاعدة بيانات', 'mysql', 'postgres', 'mongo', 'redis']) or port in (3306, 5432, 1433, 27017, 6379):
-            return (
-                "قد يحاول المهاجم تنفيذ تخمين آلي لكلمات المرور أو استغلال ثغرات إصدار قديم للوصول غير المصرح به لبيانات المنشأة أو تعطيل الخدمة."
-                if self.is_arabic else
-                "An attacker could attempt automated credential brute-forcing or exploit outdated database versions to gain unauthorized data access or disrupt availability."
-            )
-        if any(k in text for k in ['version disclosure', 'كشف إصدار', 'banner', 'server']):
-            return (
-                "يساعد كشف رقم الإصدار المهاجم في مرحلة جمع المعلومات (Reconnaissance) لتحديد الثغرات المنشورة عالمياً (CVEs) الخاصة بهذا الإصدار إن لم يكن محدّثاً."
-                if self.is_arabic else
-                "Exposing exact software versions aids attackers during reconnaissance to match known published CVEs if the service is unpatched."
-            )
-        if any(k in text for k in ['x-frame', 'clickjacking', 'csp', 'content-security-policy', 'hsts', 'header', 'ترويسة']):
-            return (
-                "قد يُستغل غياب ترويسات الأمان في هجمات تستهدف الزوار مثل النقر المخادع (Clickjacking) أو حقن النصوص (XSS) أو خفض مستوى الاتصال الآمن."
-                if self.is_arabic else
-                "Missing browser security headers can expose users to Clickjacking, Cross-Site Scripting (XSS), or protocol downgrade attacks."
-            )
-        if any(k in text for k in ['ssl', 'tls', 'cipher', 'heartbleed', 'poodle', 'شهادة']):
-            return (
-                "قد يسمح ضعف إعدادات التشفير بالتنصت على البيانات المنقولة أو اعتراض الجلسات عبر هجمات الوسيط (Man-in-the-Middle)."
-                if self.is_arabic else
-                "Weak TLS/SSL configurations may allow traffic interception or session compromise via Man-in-the-Middle attacks."
-            )
-        if any(k in text for k in ['telnet', 'ftp', 'unencrypted', 'غير مشفر']) or port in (21, 23):
-            return (
-                "يمرّر البروتوكول غير المشفر أسماء المستخدمين وكلمات المرور كنص واضح، مما يتيح التقاطها على الشبكة والاستيلاء على الحسابات."
-                if self.is_arabic else
-                "Unencrypted protocols transmit credentials in cleartext, allowing network eavesdropping and account takeover."
-            )
-        if any(k in text for k in ['ssh', 'rdp', 'admin', 'إدارة']) or port in (22, 3389):
-            return (
-                "تعرّض منافذ الإدارة المكشوفة الخادم لهجمات تخمين كلمات المرور المستمرة ومحاولات السيطرة الكاملة على النظام."
-                if self.is_arabic else
-                "Exposed administrative ports attract continuous brute-force attacks aimed at full system compromise."
-            )
-        # Fallback based on CIA impact
-        impacts = []
-        if vuln.affects_confidentiality:
-            impacts.append("كشف معلومات حساسة" if self.is_arabic else "unauthorized data disclosure")
-        if vuln.affects_integrity:
-            impacts.append("تعديل غير مصرح به للبيانات" if self.is_arabic else "unauthorized data modification")
-        if vuln.affects_availability:
-            impacts.append("تعطيل أو إبطاء الخدمة" if self.is_arabic else "service disruption")
-        joined = "، ".join(impacts) if self.is_arabic else ", ".join(impacts)
-        return (
-            f"قد يستغل المهاجم هذه الثغرة للتأثير على أمان النظام عبر: {joined or 'جمع معلومات عن البنية التقنية'}."
-            if self.is_arabic else
-            f"If left unaddressed, an attacker could leverage this weakness toward: {joined or 'technical reconnaissance'}."
-        )
-
     def _build_recommendations_section(self):
         from apps.results.models import Vulnerability
         elements = [PageBreak()]
 
-        title = self._ar('التحليل الأمني وتوصيات المعالجة') if self.is_arabic else 'Security Impact & Recommendations'
+        title = self._ar('التحليل التفصيلي للثغرات وأضرارها وتوصيات المعالجة') if self.is_arabic else 'Detailed Vulnerability Impact & Remediation'
         elements.append(Paragraph(title, self.h2))
         elements.append(HRFlowable(width='100%', thickness=1, color=TEAL))
         elements.append(Spacer(1, 0.3*cm))
@@ -635,22 +600,24 @@ class ShieldHubReportGenerator:
 
         for vuln in vulns:
             rec = vuln.ai_recommendation_ar if self.is_arabic else vuln.ai_recommendation
-            if not rec:
-                continue
+            desc = (vuln.description_ar or vuln.description) if self.is_arabic else (vuln.description or vuln.description_ar)
+            impact = vuln.impact_summary_ar if self.is_arabic else vuln.impact_summary_en
 
             sev_color = SEVERITY_COLORS.get(vuln.severity, GRAY)
             v_title = (vuln.title_ar or vuln.title) if self.is_arabic else vuln.title
             sev_label = self._ar(SEVERITY_LABELS_AR.get(vuln.severity, vuln.severity)) if self.is_arabic else vuln.severity.upper()
 
-            impact_heading = self._ar('الأثر الأمني المحتمل (ماذا يستفيد المهاجم):') if self.is_arabic else 'Potential Attacker Impact:'
-            impact_body = self._ar(self._get_attacker_impact(vuln))
-            rec_heading = self._ar('خطوات المعالجة الموصى بها:') if self.is_arabic else 'Recommended Remediation:'
-            rec_html = self._ar(rec)
+            parts = []
+            if desc:
+                dh = self._ar('ما الذي تم اكتشافه (الوصف):') if self.is_arabic else 'Finding Description:'
+                parts.append(f'<b>{dh}</b><br/>{self._ar(desc[:420])}')
+            ih = self._ar('الضرر والأثر الأمني (ماذا يمكن أن تسبب؟ وماذا يستفيد المهاجم؟):') if self.is_arabic else 'Potential Harm & Attacker Impact:'
+            parts.append(f'<b>{ih}</b><br/>{self._ar(impact)}')
+            if rec:
+                rh = self._ar('خطوات المعالجة والإغلاق الموصى بها:') if self.is_arabic else 'Recommended Remediation Steps:'
+                parts.append(f'<b>{rh}</b><br/>{self._ar(rec)}')
 
-            detail_html = (
-                f'<b>{impact_heading}</b><br/>{impact_body}<br/><br/>'
-                f'<b>{rec_heading}</b><br/>{rec_html}'
-            )
+            detail_html = '<br/><br/>'.join(parts)
 
             vuln_data = [
                 [

@@ -42,19 +42,25 @@
       <table>
         <thead>
           <tr>
-            <th>{% trans "الثغرة" %}</th>
+            <th>{% trans "الثغرة والوصف" %}</th>
             <th>{% trans "الخطورة" %}</th>
-            <th>{% trans "المصدر" %}</th>
-            <th>{% trans "التوصية" %}</th>
+            <th>{% trans "الضرر والأثر الأمني (ماذا تسبب؟)" %}</th>
+            <th>{% trans "التوصية العلاجية" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for v in vulnerabilities %}
           <tr>
-            <td class="fw-bold">{% if report.language == 'en' %}{{ v.title }}{% else %}{{ v.title_ar|default:v.title }}{% endif %}</td>
-            <td><span class="badge badge-{{ v.severity }}">{{ v.get_severity_display }}</span></td>
-            <td>{{ v.source|upper }}</td>
-            <td class="text-sm">{% if report.language == 'en' %}{{ v.ai_recommendation }}{% else %}{{ v.ai_recommendation_ar|default:v.ai_recommendation }}{% endif %}</td>
+            <td>
+              <div class="fw-bold">{% if report.language == 'en' %}{{ v.title }}{% else %}{{ v.title_ar|default:v.title }}{% endif %}</div>
+              <div class="text-xs text-muted mt-1">{% if report.language == 'en' %}{{ v.description|truncatechars:180 }}{% else %}{{ v.description_ar|default:v.description|truncatechars:180 }}{% endif %}</div>
+            </td>
+            <td>
+              <span class="badge badge-{{ v.severity }}">{{ v.get_severity_display }}</span>
+              <div class="text-xs text-muted mt-1">{{ v.source|upper }}</div>
+            </td>
+            <td class="text-sm" style="color:#FDE68A;line-height:1.7;">{% if report.language == 'en' %}{{ v.impact_summary_en }}{% else %}{{ v.impact_summary_ar }}{% endif %}</td>
+            <td class="text-sm" style="white-space:pre-line;">{% if report.language == 'en' %}{{ v.ai_recommendation }}{% else %}{{ v.ai_recommendation_ar|default:v.ai_recommendation }}{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>
