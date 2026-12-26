@@ -611,7 +611,7 @@ class ShieldHubReportGenerator:
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ]))
         elements.append(t)
-        return elements
+        return [KeepTogether(elements)]
 
     # ── Section 3: Executive Summary ──────────────────────────────────────────
 
@@ -650,7 +650,7 @@ class ShieldHubReportGenerator:
             ('PADDING', (0, 0), (-1, -1), 8),
         ]))
         elements.append(gt)
-        return elements
+        return [KeepTogether(elements)]
 
     # ── Section 4: Target Info & Open Ports ───────────────────────────────────
 
@@ -775,7 +775,7 @@ class ShieldHubReportGenerator:
                 ('PADDING', (0, 0), (-1, -1), 7),
             ]))
             elements.append(ct)
-        return elements
+        return [KeepTogether(elements)]
 
     # ── Section 7: Statistics & Native Vector Charts ──────────────────────────
 
@@ -860,7 +860,7 @@ class ShieldHubReportGenerator:
             y_pos -= 0.98 * cm
 
         elements.append(d)
-        return elements
+        return [KeepTogether(elements)]
 
     # ── Section 8: Severity Classification Table ──────────────────────────────
 
@@ -917,6 +917,8 @@ class ShieldHubReportGenerator:
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ]))
         elements.append(t)
+        if vulns.count() <= 12:
+            return [KeepTogether(elements)]
         return elements
 
     # ── Sections 9–12: Detailed Findings, Evidence, Impact & Remediation ──────
@@ -1019,7 +1021,7 @@ class ShieldHubReportGenerator:
             ('PADDING', (0, 0), (-1, -1), 6),
         ]))
         elements.append(t)
-        return elements
+        return [KeepTogether(elements)]
 
     # ── Section 14: Conclusion & Final Assessment ─────────────────────────────
 
@@ -1037,4 +1039,4 @@ class ShieldHubReportGenerator:
             f"Legal Notice: Prepared under explicit authorization; confidential and strictly for defensive use."
         )
         elements.append(Paragraph(self._ar(body), self.body))
-        return elements
+        return [KeepTogether(elements)]
