@@ -18,11 +18,15 @@
       <option value="{{ s.pk }}">{{ s.asset.name }} — {{ s.created_at|date:"Y/m/d H:i" }}</option>
       {% endfor %}
     </select>
-    <select name="format" class="form-control" style="max-width:140px;">
+    <select name="format" class="form-control" style="max-width:130px;">
       <option value="pdf">PDF</option>
       <option value="json">JSON</option>
     </select>
-    <select name="language" class="form-control" style="max-width:140px;">
+    <select name="report_mode" class="form-control" style="max-width:200px;">
+      <option value="detailed">{% trans "تقرير تفصيلي (14 قسماً)" %}</option>
+      <option value="summary">{% trans "تقرير تنفيذي مختصر" %}</option>
+    </select>
+    <select name="language" class="form-control" style="max-width:130px;">
       <option value="ar">{% trans "العربية" %}</option>
       <option value="en">English</option>
     </select>
