@@ -440,17 +440,25 @@ class NmapScanner:
                     'cve': '',
                 })
 
-            # NSE vuln/ssl scripts output
+            # NSE vuln/ssl scripts output (filter out informational-only scripts to reduce False Positives)
+            INFO_ONLY_NSE_SCRIPTS = {
+                'ssl-cert', 'ssl-date', 'http-title', 'http-server-header',
+                'clock-skew', 'ssh-hostkey', 'smtp-commands', 'fingerprint-strings',
+            }
             for script_id, output in scripts.items():
                 if not output:
                     continue
                 lower_id = script_id.lower()
                 if 'vuln' in lower_id or 'ssl' in lower_id or 'cve' in output.upper():
-                    severity = 'medium'
-                    if 'VULNERABLE' in output.upper() or 'HIGH' in output.upper():
-                        severity = 'high'
-                    if any(k in output.upper() for k in ['CRITICAL', 'CVE-2017-0144', 'ETERNALBLUE', 'HEARTBLEED', 'LOG4J']):
-                        severity = 'critical'
+                    upper_out = output.upper()
+                    if lower_id in INFO_ONLY_NSE_SCRIPTS and 'VULNERABLE' not in upper_out and 'EXPIRED' not in upper_out:
+                        severity = 'info'
+                    else:
+                        severity = 'medium'
+                        if 'VULNERABLE' in upper_out or 'HIGH' in upper_out:
+                            severity = 'high'
+                        if any(k in upper_out for k in ['CRITICAL', 'CVE-2017-0144', 'ETERNALBLUE', 'HEARTBLEED', 'LOG4J']):
+                            severity = 'critical'
 
                     cve = ''
                     cve_match = re.search(r'CVE-\d{4}-\d+', output, re.IGNORECASE)

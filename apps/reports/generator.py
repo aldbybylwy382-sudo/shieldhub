@@ -565,11 +565,66 @@ class ShieldHubReportGenerator:
         elements.append(t)
         return elements
 
+    def _get_attacker_impact(self, vuln) -> str:
+        """Return clear executive-level defensive explanation of what an attacker could gain if left unpatched."""
+        text = f"{vuln.title} {vuln.title_ar} {vuln.description}".lower()
+        port = vuln.affected_port
+        if any(k in text for k in ['database', 'قاعدة بيانات', 'mysql', 'postgres', 'mongo', 'redis']) or port in (3306, 5432, 1433, 27017, 6379):
+            return (
+                "قد يحاول المهاجم تنفيذ تخمين آلي لكلمات المرور أو استغلال ثغرات إصدار قديم للوصول غير المصرح به لبيانات المنشأة أو تعطيل الخدمة."
+                if self.is_arabic else
+                "An attacker could attempt automated credential brute-forcing or exploit outdated database versions to gain unauthorized data access or disrupt availability."
+            )
+        if any(k in text for k in ['version disclosure', 'كشف إصدار', 'banner', 'server']):
+            return (
+                "يساعد كشف رقم الإصدار المهاجم في مرحلة جمع المعلومات (Reconnaissance) لتحديد الثغرات المنشورة عالمياً (CVEs) الخاصة بهذا الإصدار إن لم يكن محدّثاً."
+                if self.is_arabic else
+                "Exposing exact software versions aids attackers during reconnaissance to match known published CVEs if the service is unpatched."
+            )
+        if any(k in text for k in ['x-frame', 'clickjacking', 'csp', 'content-security-policy', 'hsts', 'header', 'ترويسة']):
+            return (
+                "قد يُستغل غياب ترويسات الأمان في هجمات تستهدف الزوار مثل النقر المخادع (Clickjacking) أو حقن النصوص (XSS) أو خفض مستوى الاتصال الآمن."
+                if self.is_arabic else
+                "Missing browser security headers can expose users to Clickjacking, Cross-Site Scripting (XSS), or protocol downgrade attacks."
+            )
+        if any(k in text for k in ['ssl', 'tls', 'cipher', 'heartbleed', 'poodle', 'شهادة']):
+            return (
+                "قد يسمح ضعف إعدادات التشفير بالتنصت على البيانات المنقولة أو اعتراض الجلسات عبر هجمات الوسيط (Man-in-the-Middle)."
+                if self.is_arabic else
+                "Weak TLS/SSL configurations may allow traffic interception or session compromise via Man-in-the-Middle attacks."
+            )
+        if any(k in text for k in ['telnet', 'ftp', 'unencrypted', 'غير مشفر']) or port in (21, 23):
+            return (
+                "يمرّر البروتوكول غير المشفر أسماء المستخدمين وكلمات المرور كنص واضح، مما يتيح التقاطها على الشبكة والاستيلاء على الحسابات."
+                if self.is_arabic else
+                "Unencrypted protocols transmit credentials in cleartext, allowing network eavesdropping and account takeover."
+            )
+        if any(k in text for k in ['ssh', 'rdp', 'admin', 'إدارة']) or port in (22, 3389):
+            return (
+                "تعرّض منافذ الإدارة المكشوفة الخادم لهجمات تخمين كلمات المرور المستمرة ومحاولات السيطرة الكاملة على النظام."
+                if self.is_arabic else
+                "Exposed administrative ports attract continuous brute-force attacks aimed at full system compromise."
+            )
+        # Fallback based on CIA impact
+        impacts = []
+        if vuln.affects_confidentiality:
+            impacts.append("كشف معلومات حساسة" if self.is_arabic else "unauthorized data disclosure")
+        if vuln.affects_integrity:
+            impacts.append("تعديل غير مصرح به للبيانات" if self.is_arabic else "unauthorized data modification")
+        if vuln.affects_availability:
+            impacts.append("تعطيل أو إبطاء الخدمة" if self.is_arabic else "service disruption")
+        joined = "، ".join(impacts) if self.is_arabic else ", ".join(impacts)
+        return (
+            f"قد يستغل المهاجم هذه الثغرة للتأثير على أمان النظام عبر: {joined or 'جمع معلومات عن البنية التقنية'}."
+            if self.is_arabic else
+            f"If left unaddressed, an attacker could leverage this weakness toward: {joined or 'technical reconnaissance'}."
+        )
+
     def _build_recommendations_section(self):
         from apps.results.models import Vulnerability
         elements = [PageBreak()]
 
-        title = self._ar('التوصيات الأمنية') if self.is_arabic else 'Security Recommendations'
+        title = self._ar('التحليل الأمني وتوصيات المعالجة') if self.is_arabic else 'Security Impact & Recommendations'
         elements.append(Paragraph(title, self.h2))
         elements.append(HRFlowable(width='100%', thickness=1, color=TEAL))
         elements.append(Spacer(1, 0.3*cm))
@@ -587,16 +642,19 @@ class ShieldHubReportGenerator:
             v_title = (vuln.title_ar or vuln.title) if self.is_arabic else vuln.title
             sev_label = self._ar(SEVERITY_LABELS_AR.get(vuln.severity, vuln.severity)) if self.is_arabic else vuln.severity.upper()
 
-            rec_lines = [
-                self._ar(line.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
-                for line in rec.splitlines() if line.strip()
-            ]
-            rec_html = '<br/>'.join(rec_lines)
-            clean_title = v_title[:100].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            impact_heading = self._ar('الأثر الأمني المحتمل (ماذا يستفيد المهاجم):') if self.is_arabic else 'Potential Attacker Impact:'
+            impact_body = self._ar(self._get_attacker_impact(vuln))
+            rec_heading = self._ar('خطوات المعالجة الموصى بها:') if self.is_arabic else 'Recommended Remediation:'
+            rec_html = self._ar(rec)
+
+            detail_html = (
+                f'<b>{impact_heading}</b><br/>{impact_body}<br/><br/>'
+                f'<b>{rec_heading}</b><br/>{rec_html}'
+            )
 
             vuln_data = [
                 [
-                    Paragraph(f'<b>{self._ar(clean_title)}</b>', ParagraphStyle(
+                    Paragraph(f'<b>{self._ar(v_title[:100])}</b>', ParagraphStyle(
                         'RecTitle', fontSize=10, textColor=NAVY, fontName=self.font_bold,
                         alignment=TA_RIGHT if self.is_arabic else TA_LEFT
                     )),
@@ -604,7 +662,7 @@ class ShieldHubReportGenerator:
                         'RecSev', fontSize=9, textColor=sev_color, fontName=self.font_bold, alignment=TA_CENTER
                     )),
                 ],
-                [Paragraph(rec_html, self.body), ''],
+                [Paragraph(detail_html, self.body), ''],
             ]
             rt = Table(vuln_data, colWidths=[13.5*cm, 2.5*cm])
             rt.setStyle(TableStyle([
