@@ -9,6 +9,12 @@
   <title>{% block title %}ShieldHub{% endblock %} — ShieldHub</title>
 
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ShieldHub">
+  <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -138,6 +144,10 @@
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
         </form>
 
+        <button type="button" id="pwaInstallBtn" class="topbar-btn" style="display:none;width:auto;padding:0 .75rem;gap:.35rem;border-color:rgba(0,200,215,.45);color:#00C8D7;" data-tooltip="{% trans 'تثبيت التطبيق' %}">
+          <i class="bi bi-phone-fill"></i><span style="font-size:.78rem;font-weight:700;">{% trans "تثبيت" %}</span>
+        </button>
+
         <div class="notif-wrap">
           <button type="button" id="notifToggle" class="topbar-btn" aria-label="{% trans 'الإشعارات' %}" data-tooltip="{% trans 'الإشعارات' %}">
             <i class="bi bi-bell"></i>
@@ -234,6 +244,26 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{% static 'js/charts.js' %}"></script>
 <script src="{% static 'js/shieldhub.js' %}"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}
+let _deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  _deferredPwaPrompt = e;
+  const btn = document.getElementById('pwaInstallBtn');
+  if (btn) btn.style.display = 'inline-flex';
+});
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('#pwaInstallBtn');
+  if (!btn || !_deferredPwaPrompt) return;
+  _deferredPwaPrompt.prompt();
+  await _deferredPwaPrompt.userChoice;
+  _deferredPwaPrompt = null;
+  btn.style.display = 'none';
+});
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,12 +1,23 @@
 """
 ShieldHub URL Configuration
 """
+from pathlib import Path
 from django.contrib import admin
+from django.http import HttpResponse
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
+
+
+def service_worker_view(request):
+    sw_path = Path(settings.BASE_DIR) / 'static' / 'js' / 'sw.js'
+    content = sw_path.read_text(encoding='utf-8') if sw_path.exists() else ''
+    resp = HttpResponse(content, content_type='application/javascript; charset=utf-8')
+    resp['Service-Worker-Allowed'] = '/'
+    resp['Cache-Control'] = 'no-cache'
+    return resp
 
 # API URLs (non-i18n)
 api_urlpatterns = [
@@ -39,6 +50,7 @@ urlpatterns = i18n_patterns(
 ) + api_urlpatterns
 
 urlpatterns += [
+    path('sw.js', service_worker_view, name='service_worker'),
     path('i18n/', include('django.conf.urls.i18n')),
     path('', include('apps.accounts.home_urls')),
 ]
