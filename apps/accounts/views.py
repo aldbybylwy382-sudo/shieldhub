@@ -5,6 +5,7 @@ import json
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.cache import cache
 from django.shortcuts import render, redirect
 from django.utils.translation import gettext_lazy as _
 from django.utils import translation
@@ -13,14 +14,30 @@ from apps.audit.middleware import AuditLogMiddleware
 from .forms import LoginForm, RegisterForm, ProfileForm
 from .models import User
 
+MAX_LOGIN_ATTEMPTS = 10
+LOGIN_LOCKOUT_SECONDS = 900  # 15 minutes
+
+
+def _login_throttle_key(request, username: str) -> str:
+    ip = AuditLogMiddleware.get_client_ip(request) or 'unknown'
+    return f"shieldhub_login_fail:{ip}:{(username or '').strip().lower()}"
+
 
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard:index')
 
     if request.method == 'POST':
+        attempted_user = request.POST.get('username', '').strip().lower()
+        t_key = _login_throttle_key(request, attempted_user)
+        failures = cache.get(t_key, 0)
+        if failures >= MAX_LOGIN_ATTEMPTS:
+            messages.error(request, _('تم تجاوز عدد محاولات الدخول الفاشلة. يرجى الانتظار 15 دقيقة ثم المحاولة مجدداً.'))
+            return render(request, 'accounts/login.html', {'form': LoginForm(request)}, status=429)
+
         form = LoginForm(request, data=request.POST)
         if form.is_valid():
+            cache.delete(t_key)
             user = form.get_user()
             login(request, user)
             translation.activate(user.preferred_language)
@@ -34,10 +51,11 @@ def login_view(request):
             next_url = request.POST.get('next') or request.GET.get('next') or '/dashboard/'
             return redirect(next_url)
         else:
+            cache.set(t_key, failures + 1, LOGIN_LOCKOUT_SECONDS)
             log_action(
                 user=None,
                 action=AuditLog.Action.LOGIN_FAILED,
-                description=f"Failed login attempt for: {request.POST.get('username', '')}",
+                description=f"Failed login attempt for: {attempted_user}",
                 ip_address=AuditLogMiddleware.get_client_ip(request),
             )
     else:

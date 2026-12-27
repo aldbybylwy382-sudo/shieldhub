@@ -169,5 +169,25 @@ class FinalSecurityAuditTests(TestCase):
         blocked = Client().get('/demo/enter/')
         self.assertEqual(blocked.status_code, 429)
 
+    def test_08_login_brute_force_lockout(self):
+        from apps.accounts.views import MAX_LOGIN_ATTEMPTS
+        cache.clear()
+        c = Client()
+        for _ in range(MAX_LOGIN_ATTEMPTS):
+            r = c.post('/accounts/login/', {'username': 'admin@alpha.test', 'password': 'WrongPassword!'})
+            self.assertEqual(r.status_code, 200)
+        # Next attempt must be locked out with HTTP 429 even with correct password
+        locked = c.post('/accounts/login/', {'username': 'admin@alpha.test', 'password': 'StrongPass!Alpha1'})
+        self.assertEqual(locked.status_code, 429)
+
+    def test_09_security_headers_present(self):
+        c = Client()
+        r = c.get('/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get('X-Content-Type-Options'), 'nosniff')
+        self.assertEqual(r.get('Referrer-Policy'), 'strict-origin-when-cross-origin')
+        self.assertIn("object-src 'none'", r.get('Content-Security-Policy', ''))
+        self.assertIn('camera=()', r.get('Permissions-Policy', ''))
+
     def tearDown(self):
         cache.clear()
