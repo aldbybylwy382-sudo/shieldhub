@@ -64,8 +64,8 @@ class AuditLog(models.Model):
 def log_action(user, action, description, organization=None,
                target_model='', target_id='', extra_data=None,
                ip_address=None, user_agent=''):
-    """Utility function to create audit log entries"""
-    AuditLog.objects.create(
+    """Utility function to create audit log entries and emit SIEM JSONL events."""
+    entry = AuditLog.objects.create(
         user=user,
         organization=organization or (user.organization if user and not user.is_platform_admin else None),
         action=action,
@@ -76,3 +76,6 @@ def log_action(user, action, description, organization=None,
         ip_address=ip_address,
         user_agent=user_agent[:500],
     )
+    from .siem import emit_siem_log
+    emit_siem_log(entry)
+    return entry

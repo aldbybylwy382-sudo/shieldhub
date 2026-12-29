@@ -8,15 +8,25 @@
 
 {% block content %}
 <div class="card mb-3">
-  <form method="get" class="d-flex gap-2 align-center">
-    <select name="action" class="form-control" style="max-width:220px;">
-      <option value="">{% trans "كل العمليات" %}</option>
-      {% for val, lbl in actions %}
-      <option value="{{ val }}" {% if action_filter == val %}selected{% endif %}>{{ lbl }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="btn btn-primary">{% trans "تصفية" %}</button>
-  </form>
+  <div class="d-flex justify-between align-center flex-wrap gap-2">
+    <form method="get" class="d-flex gap-2 align-center">
+      <select name="action" class="form-control" style="max-width:220px;">
+        <option value="">{% trans "كل العمليات" %}</option>
+        {% for val, lbl in actions %}
+        <option value="{{ val }}" {% if action_filter == val %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">{% trans "تصفية" %}</button>
+    </form>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'audit:siem_export' %}?format=jsonl{% if action_filter %}&action={{ action_filter }}{% endif %}" class="btn btn-outline btn-sm" title="Wazuh / Splunk / Elastic ELK / Microsoft Sentinel">
+        {% trans "تصدير SIEM (JSONL)" %}
+      </a>
+      <a href="{% url 'audit:siem_export' %}?format=cef{% if action_filter %}&action={{ action_filter }}{% endif %}" class="btn btn-outline btn-sm" title="Syslog / ArcSight / QRadar / Splunk CEF">
+        {% trans "تصدير Syslog / CEF" %}
+      </a>
+    </div>
+  </div>
 </div>
 
 <div class="card">

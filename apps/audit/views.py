@@ -3,13 +3,15 @@ ShieldHub — Audit Log & In-App Notifications Web Views
 """
 import json
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from apps.accounts.permissions import org_admin_required
 from .models import AuditLog
+from .siem import format_cef, format_siem_json
 
 
 @login_required
@@ -31,6 +33,39 @@ def audit_log_list_view(request):
         'action_filter': action_filter,
         'actions': AuditLog.Action.choices,
     })
+
+
+@login_required
+@org_admin_required
+def audit_siem_export_view(request):
+    """Export tenant-scoped security audit logs in SIEM-ready JSONL (ECS) or CEF format."""
+    if request.user.is_platform_admin:
+        qs = AuditLog.objects.select_related('user', 'organization').all()
+    elif request.user.organization:
+        qs = AuditLog.objects.filter(
+            organization=request.user.organization
+        ).select_related('user', 'organization')
+    else:
+        qs = AuditLog.objects.none()
+
+    action_filter = request.GET.get('action', '')
+    if action_filter:
+        qs = qs.filter(action=action_filter)
+
+    logs = qs[:1000]
+    fmt = (request.GET.get('format') or 'jsonl').lower()
+    stamp = timezone.now().strftime('%Y%m%d_%H%M')
+
+    if fmt == 'cef':
+        body = '\n'.join(format_cef(log) for log in logs) + ('\n' if logs else '')
+        resp = HttpResponse(body, content_type='text/plain; charset=utf-8')
+        resp['Content-Disposition'] = f'attachment; filename="shieldhub_siem_{stamp}.cef"'
+        return resp
+
+    body = '\n'.join(json.dumps(format_siem_json(log), ensure_ascii=False) for log in logs) + ('\n' if logs else '')
+    resp = HttpResponse(body, content_type='application/x-ndjson; charset=utf-8')
+    resp['Content-Disposition'] = f'attachment; filename="shieldhub_siem_{stamp}.jsonl"'
+    return resp
 
 
 @login_required
